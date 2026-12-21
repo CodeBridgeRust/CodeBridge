@@ -10,18 +10,18 @@
     <!-- Preload шрифтов для производительности -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
-    <!-- Highlight.js библиотека -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Шрифты грузятся неблокирующе: первый рендер не ждёт сеть -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    <!-- Highlight.js библиотека (локально, defer — не блокирует парсинг) -->
+    <script defer src="vendor/highlight-js/highlight.min.js"></script>
     <!-- Дополнительные языки для Highlight.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/go.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cobol.min.js"></script>
+    <script defer src="vendor/highlight-js/python.min.js"></script>
+    <script defer src="vendor/highlight-js/rust.min.js"></script>
+    <script defer src="vendor/highlight-js/java.min.js"></script>
+    <script defer src="vendor/highlight-js/go.min.js"></script>
+    <script defer src="vendor/highlight-js/c.min.js"></script>
+    <script defer src="vendor/highlight-js/php.min.js"></script>
     
     <script type="module" src="/js/main.js" defer></script>
 </head>

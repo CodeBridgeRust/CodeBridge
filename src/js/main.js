@@ -57,10 +57,3 @@ function initApp() {
 
 // Запускаем приложение после загрузки DOM
 document.addEventListener('DOMContentLoaded', initApp);
-
-// Дополнительная проверка загрузки Highlight.js
-document.addEventListener('DOMContentLoaded', function() {
-    if (window.hljs) {
-        setTimeout(updateSyntaxHighlighting, 100);
-    }
-});

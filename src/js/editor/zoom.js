@@ -119,6 +119,24 @@ export function zoomReset() {
 
 // Применение масштаба в процентах
 function applyZoomPercent(percent) {
+    // Кэшируем цель и применяем не чаще одного раза за кадр:
+    // ctrl+wheel генерирует десятки событий в секунду
+    pendingZoomPercent = percent;
+    if (zoomFrame) return;
+    zoomFrame = requestAnimationFrame(() => {
+        zoomFrame = 0;
+        const target = pendingZoomPercent;
+        pendingZoomPercent = null;
+        if (target === null || target === currentZoomPercent) return;
+        applyZoomPercentNow(target);
+    });
+}
+
+let pendingZoomPercent = null;
+let zoomFrame = 0;
+
+// Непосредственное применение масштаба
+function applyZoomPercentNow(percent) {
     if (percent === currentZoomPercent) return;
     
     currentZoomPercent = percent;
@@ -177,6 +195,8 @@ export function getCurrentFontSize() {
 }
 
 // Обновление индикатора масштаба
+let zoomIndicatorTimer = 0;
+
 export function updateZoomIndicator() {
     // Обновляем индикатор в статус-баре
     if (elements.statusZoom) {
@@ -188,8 +208,10 @@ export function updateZoomIndicator() {
         elements.zoomIndicator.textContent = `${currentZoomPercent}%`;
         elements.zoomIndicator.classList.add('show');
 
-        // Скрываем через 1.5 секунды
-        setTimeout(() => {
+        // Скрываем через 1.5 секунды (переиспользуем таймер,
+        // чтобы быстрые изменения зума не плодили их)
+        clearTimeout(zoomIndicatorTimer);
+        zoomIndicatorTimer = setTimeout(() => {
             elements.zoomIndicator.classList.remove('show');
         }, 1500);
     }

@@ -10,73 +10,114 @@ export function setScrollSyncEnabled(value) {
     scrollSyncEnabled = value;
 }
 
+// Кэш предупреждений о неподдерживаемых языках,
+// чтобы не забивать консоль на каждом нажатии клавиши
+const warnedLanguages = new Set();
+
+/**
+ * Подсвечивает одну панель, сохраняя позицию скролла.
+ * @param {HTMLTextAreaElement} textarea
+ * @param {HTMLElement} preview
+ * @param {string} langValue - значение select с языком
+ */
+function highlightPanel(textarea, preview, langValue) {
+    const scrollTop = textarea.scrollTop;
+    const scrollLeft = textarea.scrollLeft;
+
+    const lang = languageMap[langValue] || 'plaintext';
+    const text = textarea.value;
+
+    if (text.trim()) {
+        try {
+            if (hljs.getLanguage(lang)) {
+                preview.innerHTML = hljs.highlight(text, { language: lang }).value;
+            } else if (!warnedLanguages.has(lang)) {
+                warnedLanguages.add(lang);
+                console.warn(`Язык ${lang} не поддерживается Highlight.js`);
+                preview.innerHTML = escapeHtml(text);
+            } else {
+                preview.innerHTML = escapeHtml(text);
+            }
+        } catch (e) {
+            console.warn('Ошибка подсветки:', e);
+            preview.innerHTML = escapeHtml(text);
+        }
+    } else {
+        preview.innerHTML = '';
+    }
+
+    textarea.scrollTop = scrollTop;
+    textarea.scrollLeft = scrollLeft;
+}
+
+/**
+ * Полная немедленная подсветка обеих панелей.
+ * Используется для программных изменений (файл, перевод, undo, смена языка).
+ */
 export function updateSyntaxHighlighting() {
     if (!hljs) {
         console.warn('Highlight.js не загружен');
         return;
     }
-    
+
     // Сохраняем позиции скролла
     const inputScrollTop = elements.inputCode.scrollTop;
     const inputScrollLeft = elements.inputCode.scrollLeft;
     const outputScrollTop = elements.outputCode.scrollTop;
     const outputScrollLeft = elements.outputCode.scrollLeft;
-    
-    // Обновляем подсветку для входного кода
-    const inputLang = languageMap[elements.inputLangSelect.value] || 'plaintext';
-    const inputText = elements.inputCode.value;
-    
-    if (inputText.trim()) {
-        try {
-            if (hljs.getLanguage(inputLang)) {
-                elements.inputCodePreview.innerHTML = hljs.highlight(inputText, { language: inputLang }).value;
-            } else {
-                console.warn(`Язык ${inputLang} не поддерживается Highlight.js`);
-                elements.inputCodePreview.innerHTML = escapeHtml(inputText);
-            }
-        } catch (e) {
-            console.warn('Ошибка подсветки для входного кода:', e);
-            elements.inputCodePreview.innerHTML = escapeHtml(inputText);
-        }
-    } else {
-        elements.inputCodePreview.innerHTML = '';
-    }
-    
-    // Обновляем подсветку для выходного кода
-    const outputLang = languageMap[elements.outputLangSelect.value] || 'plaintext';
-    const outputText = elements.outputCode.value;
-    
-    if (outputText.trim()) {
-        try {
-            if (hljs.getLanguage(outputLang)) {
-                elements.outputCodePreview.innerHTML = hljs.highlight(outputText, { language: outputLang }).value;
-            } else {
-                console.warn(`Язык ${outputLang} не поддерживается Highlight.js`);
-                elements.outputCodePreview.innerHTML = escapeHtml(outputText);
-            }
-        } catch (e) {
-            console.warn('Ошибка подсветки для выходного кода:', e);
-            elements.outputCodePreview.innerHTML = escapeHtml(outputText);
-        }
-    } else {
-        elements.outputCodePreview.innerHTML = '';
-    }
-    
+
+    highlightPanel(elements.inputCode, elements.inputCodePreview, elements.inputLangSelect.value);
+    highlightPanel(elements.outputCode, elements.outputCodePreview, elements.outputLangSelect.value);
+
     // Восстанавливаем позиции скролла
     scrollSyncEnabled = false;
     elements.inputCode.scrollTop = inputScrollTop;
     elements.inputCode.scrollLeft = inputScrollLeft;
     elements.outputCode.scrollTop = outputScrollTop;
     elements.outputCode.scrollLeft = outputScrollLeft;
-    
+
     // Синхронизируем preview
     syncScroll();
     scrollSyncEnabled = true;
 }
 
+// ---- Планировщик подсветки по событиям ввода ----
+// Все input-события за один кадр склеиваются в один вызов подсветки,
+// причём пересчитывается только панель, в которую печатают.
+
+const pendingPanels = { input: false, output: false };
+let highlightFrame = 0;
+
+function flushHighlighting() {
+    highlightFrame = 0;
+
+    const doInput = pendingPanels.input;
+    const doOutput = pendingPanels.output;
+    pendingPanels.input = false;
+    pendingPanels.output = false;
+
+    if (!hljs) return;
+
+    if (doInput) {
+        highlightPanel(elements.inputCode, elements.inputCodePreview, elements.inputLangSelect.value);
+    }
+    if (doOutput) {
+        highlightPanel(elements.outputCode, elements.outputCodePreview, elements.outputLangSelect.value);
+    }
+
+    // Синхронизируем preview с скроллом textareas
+    syncScroll();
+}
+
+function scheduleHighlighting(panel) {
+    pendingPanels[panel] = true;
+    if (highlightFrame) return;
+    highlightFrame = requestAnimationFrame(flushHighlighting);
+}
+
 export function syncScroll() {
     if (!scrollSyncEnabled) return;
-    
+
     // Синхронизация для левой колонки
     const leftContainer = elements.inputCode.closest('.code-container');
     const leftPreview = leftContainer.querySelector('.code-preview');
@@ -84,7 +125,7 @@ export function syncScroll() {
         leftPreview.scrollTop = elements.inputCode.scrollTop;
         leftPreview.scrollLeft = elements.inputCode.scrollLeft;
     }
-    
+
     // Синхронизация для правой колонки
     const rightContainer = elements.outputCode.closest('.code-container');
     const rightPreview = rightContainer.querySelector('.code-preview');
@@ -99,31 +140,33 @@ export function initSyntaxHighlighting() {
         console.warn('Highlight.js не загружен');
         return;
     }
-    
-    // Обновление подсветки при вводе текста
-    elements.inputCode.addEventListener('input', updateSyntaxHighlighting);
-    elements.outputCode.addEventListener('input', updateSyntaxHighlighting);
-    
+
+    // Обновление подсветки при вводе текста — через планировщик кадров
+    elements.inputCode.addEventListener('input', () => scheduleHighlighting('input'));
+    elements.outputCode.addEventListener('input', () => scheduleHighlighting('output'));
+
     // Обновление подсветки при смене языка
     elements.inputLangSelect.addEventListener('change', updateSyntaxHighlighting);
     elements.outputLangSelect.addEventListener('change', updateSyntaxHighlighting);
-    
+
     // Синхронизация скролла
     elements.inputCode.addEventListener('scroll', () => {
         if (scrollSyncEnabled) {
             requestAnimationFrame(syncScroll);
         }
     });
-    
+
     elements.outputCode.addEventListener('scroll', () => {
         if (scrollSyncEnabled) {
             requestAnimationFrame(syncScroll);
         }
     });
-    
-    // Обработка вставки/вырезания текста
-    ['inputCode', 'outputCode'].forEach(id => {
-        elements[id].addEventListener('paste', () => setTimeout(updateSyntaxHighlighting, 0));
-        elements[id].addEventListener('cut', () => setTimeout(updateSyntaxHighlighting, 0));
+
+    // Вставка/вырезание тоже проходят через планировщик:
+    // input-событие уже придёт, но на случай его отсутствия
+    ['inputCode', 'outputCode'].forEach((id, index) => {
+        const panel = index === 0 ? 'input' : 'output';
+        elements[id].addEventListener('paste', () => scheduleHighlighting(panel));
+        elements[id].addEventListener('cut', () => scheduleHighlighting(panel));
     });
 }

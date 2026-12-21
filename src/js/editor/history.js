@@ -3,6 +3,7 @@ import { updateSyntaxHighlighting } from './syntax-highlight.js';
 
 // Константы
 const MAX_HISTORY_SIZE = 100; // Максимальное количество шагов истории
+const EDIT_MERGE_WINDOW_MS = 500; // Окно склейки последовательных нажатий в один шаг
 
 // Состояние истории
 let history = [];
@@ -22,12 +23,28 @@ const ActionType = {
 export function pushState(value, type = ActionType.EDIT, metadata = {}) {
     // Не сохраняем если это операция undo/redo
     if (isUndoRedoOperation) return;
-    
+
+    // Последовательные нажатия клавиш (пауза < EDIT_MERGE_WINDOW_MS)
+    // склеиваются в один шаг истории: обновляем текущее состояние,
+    // а не плодим полные копии документа на каждое нажатие.
+    const lastState = history[currentIndex];
+    if (
+        type === ActionType.EDIT &&
+        lastState &&
+        lastState.type === ActionType.EDIT &&
+        currentIndex === history.length - 1 &&
+        Date.now() - lastState.timestamp < EDIT_MERGE_WINDOW_MS
+    ) {
+        lastState.value = value;
+        lastState.timestamp = Date.now();
+        return;
+    }
+
     // Удаляем все состояния после текущего индекса
     if (currentIndex < history.length - 1) {
         history = history.slice(0, currentIndex + 1);
     }
-    
+
     // Создаем новое состояние
     const state = {
         value,
@@ -35,21 +52,24 @@ export function pushState(value, type = ActionType.EDIT, metadata = {}) {
         timestamp: Date.now(),
         metadata
     };
-    
+
     // Добавляем в историю
     history.push(state);
-    
+
     // Ограничиваем размер истории
     if (history.length > MAX_HISTORY_SIZE) {
         history.shift();
+        currentIndex = history.length - 1;
     } else {
         currentIndex = history.length - 1;
     }
-    
+
     // Обновляем состояние кнопок отмены (если добавим)
     updateUndoButtons();
-    
-    console.log(`History: pushed ${type} state, index: ${currentIndex}, size: ${history.length}`);
+
+    if (type !== ActionType.EDIT) {
+        console.log(`History: pushed ${type} state, index: ${currentIndex}, size: ${history.length}`);
+    }
 }
 
 // Отмена действия (Ctrl+Z)

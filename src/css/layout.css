@@ -125,6 +125,8 @@
     min-width: 0;
     box-sizing: border-box;
     max-width: 100%;
+    /* Изоляция reflow: перерисовка подсветки не затрагивает остальной UI */
+    contain: layout paint;
 }
 
 /* Общие стили для textarea и pre */
@@ -178,6 +180,8 @@
     z-index: 1;
     background: transparent;
     overflow: auto;
+    /* Изоляция reflow: замена innerHTML пересчитывается только внутри pre */
+    contain: layout paint;
 }
 
 .code-preview code {

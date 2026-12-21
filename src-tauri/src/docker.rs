@@ -69,12 +69,17 @@ fn check_c_service_status() -> bool {
 }
 
 /// Проверка статусов всех Docker сервисов
+/// Асинхронная: блокирующие HTTP-проверки уходят в spawn_blocking,
+/// чтобы не подвешивать главный поток при старте приложения
 #[tauri::command]
-pub fn check_docker_services_status() -> Result<DockerServicesStatus, String> {
+pub async fn check_docker_services_status() -> Result<DockerServicesStatus, String> {
     info!("Проверка статусов Docker сервисов");
 
-    let python_service = check_python_service_status();
-    let c_service = check_c_service_status();
+    let (python_service, c_service) = tokio::task::spawn_blocking(|| {
+        (check_python_service_status(), check_c_service_status())
+    })
+    .await
+    .map_err(|e| format!("Ошибка проверки сервисов: {e}"))?;
 
     info!(
         "Статусы сервисов - Python: {}, C Service: {}",
