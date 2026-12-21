@@ -1,0 +1,7 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+pub type Counter = i32;
+
+pub static mut S: [u8; 3] = *b"hi\0";

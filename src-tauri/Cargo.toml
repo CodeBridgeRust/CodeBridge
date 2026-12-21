@@ -5,6 +5,15 @@ description = "Транспилятор"
 authors = ["fishman"]
 edition = "2021"
 
+# Воркспейс: вендорные крейты c-parser / rust-generator (GPL-3.0)
+# собираются как path-зависимости, патченный код живёт в vendor/.
+[workspace]
+members = [
+    "vendor/c-parser/crates/c-parser",
+    "vendor/rust-generator/crates/rust-generator",
+]
+resolver = "2"
+
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
@@ -32,6 +41,10 @@ log = "0.4"
 env_logger = "0.10"
 
 rand = "0.8"
+
+# Нативная цепочка C -> Rust: парсер и генератор из CodeBridgeRust
+c-parser = { path = "vendor/c-parser/crates/c-parser" }
+rust-generator = { path = "vendor/rust-generator/crates/rust-generator" }
 
 [features]
 default = ["custom-protocol"]

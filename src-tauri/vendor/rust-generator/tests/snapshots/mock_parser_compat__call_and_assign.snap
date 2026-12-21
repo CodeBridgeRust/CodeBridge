@@ -1,0 +1,13 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+pub static mut N: i32 = 0;
+
+pub unsafe extern "C" fn helper() -> i32 {
+    return 5;
+}
+
+pub unsafe extern "C" fn use_helper() -> i32 {
+    return N;
+}

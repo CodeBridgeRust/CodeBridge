@@ -1,0 +1,20 @@
+[package]
+name = "rust-generator-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "FFI bindings for the Rust code generator"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rust-generator = { path = "../rust-generator" }
+serde_json = { workspace = true }
+
+# Workspace-level FFI tests (ТЗ §10 layout): panic safety at the `extern "C"`
+# boundary, run against the FFI entry points.
+[[test]]
+name = "ffi_panic_safety"
+path = "../../tests/ffi_panic_safety.rs"

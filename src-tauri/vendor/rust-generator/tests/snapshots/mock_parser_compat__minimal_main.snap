@@ -1,0 +1,7 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+pub unsafe extern "C" fn main() -> i32 {
+    return 0;
+}

@@ -155,13 +155,15 @@ export async function translateCode() {
     // Проверяем поддерживаемую пару языков
     if (inputLang === 'c' && outputLang === 'python') {
         await translateCToPython(code);
+    } else if (inputLang === 'c' && outputLang === 'rust') {
+        await translateCToRust(code);
     } else if (inputLang === 'fortran' && outputLang === 'python') {
         await translateFortranToPython(code);
     } else {
-        const errorMsg = `// Транспиляция из ${inputLang} в ${outputLang} пока не поддерживается\n// Доступно: C -> Python, Fortran -> Python`;
+        const errorMsg = `// Транспиляция из ${inputLang} в ${outputLang} пока не поддерживается\n// Доступно: C -> Python, C -> Rust, Fortran -> Python`;
         elements.outputCode.value = errorMsg;
         updateSyntaxHighlighting();
-        alert(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, Fortran -> Python`);
+        alert(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, C -> Rust, Fortran -> Python`);
         return;
     }
 }
@@ -189,7 +191,20 @@ async function translateCToPython(code) {
         return;
     }
 
-    await performTranslation(code, 'C', 'Python');
+    await performTranslation(code, 'transpile_c_to_python');
+}
+
+async function translateCToRust(code) {
+    // Нативная цепочка C -> Rust: #include-строки НЕ удаляем —
+    // парсер сам вырезает директивы и собирает имена заголовков
+    // для библиотечного моста.
+    if (!code || !code.trim()) {
+        elements.outputCode.value = '// Пустой код';
+        updateSyntaxHighlighting();
+        return;
+    }
+
+    await performTranslation(code, 'transpile_c_to_rust');
 }
 
 async function translateFortranToPython(code) {
@@ -198,10 +213,10 @@ async function translateFortranToPython(code) {
     console.log(code);
 
     // Для Fortran не удаляем комментарии - f2c сервис сам обработает
-    await performTranslation(code, 'Fortran', 'Python');
+    await performTranslation(code, 'transpile_fortran_to_python');
 }
 
-async function performTranslation(code, fromLang, toLang) {
+async function performTranslation(code, command) {
     // Сохраняем полный HTML кнопки (с иконкой)
     const originalHTML = elements.translateBtn.innerHTML;
     elements.translateBtn.innerHTML = '<span>Перевод...</span>';
@@ -209,13 +224,11 @@ async function performTranslation(code, fromLang, toLang) {
     elements.translateBtn.style.pointerEvents = 'none';
 
     try {
-        console.log(`=== Запуск транспиляции ${fromLang} -> ${toLang} ===`);
+        console.log(`=== Запуск транспиляции (${command}) ===`);
         console.log(`Длина кода перед отправкой в Rust: ${code.length} символов`);
         console.log('Код для отправки (первые 300 символов):');
         console.log(code.substring(0, 300));
 
-        // Выбираем команду в зависимости от языка
-        const command = fromLang === 'C' ? 'transpile_c_to_python' : 'transpile_fortran_to_python';
         console.log(`Вызов команды: ${command}`);
         const result = await invoke(command, { code });
 

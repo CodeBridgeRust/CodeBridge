@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # ТЗ §20.24: `cargo test`, `cargo clippy`, `cargo fmt` must pass in CI.
+  check:
+    name: fmt / clippy / test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo fmt
+        run: cargo fmt --all -- --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test
+        run: cargo test --workspace
+
+  # ТЗ §20.25: line coverage ≥ 80% for input/, ast/, mapping/, emitter/,
+  # diagnostics/ — blocking gate (scripts/coverage_gate.py).
+  coverage:
+    name: coverage gate (≥ 80%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-tarpaulin
+        run: cargo install cargo-tarpaulin --locked --version "^0.37"
+      - name: Collect coverage (unit + integration tests)
+        run: cargo tarpaulin -p rust-generator --engine ptrace --out Lcov --output-dir target/coverage
+      - name: Enforce per-module gate
+        run: python3 scripts/coverage_gate.py target/coverage/lcov.info --threshold 80
+
+  # ТЗ §20.26: benchmarks run in CI *without* a threshold; the criterion
+  # reports are published as an artifact. The ≤ 200 мс/МБ release goal is
+  # tracked in docs/benchmarks.md, not enforced here.
+  benches:
+    name: benchmarks (report only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run criterion benchmarks
+        run: cargo bench -p rust-generator
+      - name: Upload criterion reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: criterion-reports
+          path: target/criterion

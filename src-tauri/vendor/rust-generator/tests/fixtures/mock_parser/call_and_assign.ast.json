@@ -1,0 +1,31 @@
+{
+  "version": "1.0", "language": "c", "source_length": 140, "root": 0,
+  "nodes": [
+    { "kind": "TranslationUnit", "span": {"start":0,"end":140}, "children": [1,2,3], "data": null },
+    { "kind": "VariableDeclaration", "span": {"start":0,"end":6}, "children": [4],
+      "data": { "type": "VariableDecl", "name": "N", "storage_class": "" } },
+    { "kind": "FunctionDefinition", "span": {"start":7,"end":30}, "children": [5,6],
+      "data": { "type": "FunctionDef", "name": "helper", "storage_class": "" } },
+    { "kind": "FunctionDefinition", "span": {"start":31,"end":140}, "children": [7,8],
+      "data": { "type": "FunctionDef", "name": "use_helper", "storage_class": "" } },
+    { "kind": "TypeSpecifier", "span": {"start":0,"end":3}, "children": [9], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":7,"end":10}, "children": [9], "data": null },
+    { "kind": "CompoundStatement", "span": {"start":17,"end":30}, "children": [10], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":31,"end":34}, "children": [9], "data": null },
+    { "kind": "CompoundStatement", "span": {"start":43,"end":140}, "children": [11,12], "data": null },
+    { "kind": "Identifier", "span": {"start":0,"end":3}, "children": [],
+      "data": { "type": "Identifier", "name": "int" } },
+    { "kind": "ReturnStatement", "span": {"start":19,"end":27}, "children": [13], "data": null },
+    { "kind": "AssignmentExpr", "span": {"start":45,"end":57}, "children": [14,15],
+      "data": { "type": "AssignmentExpr", "op": "=" } },
+    { "kind": "ReturnStatement", "span": {"start":59,"end":67}, "children": [14], "data": null },
+    { "kind": "IntegerLiteral", "span": {"start":26,"end":27}, "children": [],
+      "data": { "type": "IntegerLiteral", "value": "5" } },
+    { "kind": "Identifier", "span": {"start":45,"end":46}, "children": [],
+      "data": { "type": "Identifier", "name": "N" } },
+    { "kind": "CallExpr", "span": {"start":49,"end":56}, "children": [16], "data": { "type": "CallExpr" } },
+    { "kind": "Identifier", "span": {"start":49,"end":55}, "children": [],
+      "data": { "type": "Identifier", "name": "helper" } }
+  ],
+  "errors": []
+}

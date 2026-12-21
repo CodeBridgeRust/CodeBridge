@@ -1,4 +1,5 @@
 pub mod python_gen;
+pub mod rust_gen;
 
 use anyhow::Result;
 use crate::ast::ASTNode;

@@ -1,0 +1,17 @@
+[package]
+name = "c-parser-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional FFI layer (JSON-only) for dynamic loading of c-parser"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+c-parser = { path = "../c-parser" }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
+libloading = "0.8"

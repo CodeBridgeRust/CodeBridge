@@ -1,0 +1,17 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+#[repr(C)]
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub type Color = i32;
+pub const RED: Color = 0;
+pub const GREEN: Color = 3;
+
+pub unsafe extern "C" fn pick() -> i32 {
+    return GREEN;
+}

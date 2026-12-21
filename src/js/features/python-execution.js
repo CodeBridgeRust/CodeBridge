@@ -73,6 +73,13 @@ function updatePythonButtonsState() {
                 stopOutputBtn.title = 'Python сервис недоступен';
             }
         });
+    } else if (outputLangSelect.value === 'rust') {
+        // Rust-цепочка нативная (без Docker), но запуск скомпилированного
+        // кода пока не подключён.
+        runOutputBtn.disabled = true;
+        runOutputBtn.title = 'Запуск Rust кода пока недоступен';
+        stopOutputBtn.disabled = true;
+        stopOutputBtn.title = 'Остановка доступна только для Python';
     } else {
         // Для других языков кнопки пока отключены
         runOutputBtn.disabled = true;

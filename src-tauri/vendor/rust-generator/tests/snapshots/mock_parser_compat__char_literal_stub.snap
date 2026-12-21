@@ -1,0 +1,11 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+pub unsafe extern "C" fn narrow() -> i32 {
+    return /* TODO: invalid char literal */ 0 as core::ffi::c_int;
+}
+
+pub unsafe extern "C" fn wide() -> u32 {
+    return /* TODO: invalid char literal */ 0 as u32;
+}

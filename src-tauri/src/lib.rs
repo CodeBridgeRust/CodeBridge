@@ -1,6 +1,7 @@
 // подключение модулей парсеров и генераторов
 pub mod ast;
 pub mod generators;
+pub mod libraries;
 pub mod parsers;
 pub mod docker;
 
@@ -12,8 +13,8 @@ use serde::{Deserialize, Serialize};
 use std::fs::File;
 use std::io::{Read, Write};
 
-use generators::{python_gen::PythonGenerator, Generator};
-use parsers::{c_parser::CParser, Parser};
+use generators::{python_gen::PythonGenerator, rust_gen::RustGen, Generator};
+use parsers::{c_native::CNativeParser, c_parser::CParser, Parser};
 
 #[derive(Debug, Serialize, Deserialize)]
 struct FileFilter {
@@ -22,11 +23,13 @@ struct FileFilter {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct TranspileResult {
+struct  TranspileResult {
     success: bool,
     output: Option<String>,
     error: Option<String>,
     ast_json: Option<String>, // Для отладки
+    /// Предупреждения/диагностики цепочки (успешная, но частичная генерация).
+    diagnostics: Option<Vec<String>>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -205,6 +208,7 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
             output: None,
             error: Some(error_msg.to_string()),
             ast_json: None,
+diagnostics: None,
         });
     }
 
@@ -224,11 +228,12 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
             Err(e) => {
                 let error_msg = format!("Ошибка парсинга C кода: {}", e);
                 error!("{}", error_msg);
-                return TranspileResult {
+                return  TranspileResult {
                     success: false,
                     output: None,
                     error: Some(error_msg),
                     ast_json: None,
+diagnostics: None,
                 };
             }
         };
@@ -258,12 +263,12 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
                     "Генерация успешна, длина кода: {} символов",
                     python_code.len()
                 );
-                TranspileResult {
+                 TranspileResult {
                     success: true,
                     output: Some(python_code),
-                    error: None,
+                    error: None, 
                     ast_json,
-                }
+                    diagnostics: None,                }
             }
             Ok(Err(e)) => {
                 let error_msg = format!("Ошибка генерации Python кода: {}", e);
@@ -271,9 +276,9 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
                 TranspileResult {
                     success: false,
                     output: None,
-                    error: Some(error_msg),
+                    error: Some(error_msg), 
                     ast_json,
-                }
+                    diagnostics: None,                }
             }
             Err(e) => {
                 let error_msg = format!("Ошибка при выполнении генератора: {}", e);
@@ -281,9 +286,9 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
                 TranspileResult {
                     success: false,
                     output: None,
-                    error: Some(error_msg),
+                    error: Some(error_msg), 
                     ast_json,
-                }
+                    diagnostics: None,                }
             }
         }
     })
@@ -299,10 +304,71 @@ async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> 
                 output: None,
                 error: Some(error_msg),
                 ast_json: None,
+diagnostics: None,
             })
         }
     }
 }
+/// Транспиляция C -> Rust нативной цепочкой:
+/// C → c-parser (JSON AST v1.0) → rust-generator → Rust-код,
+/// затем библиотечный мост (`libraries::bridge`): printf → println!,
+/// helper'ы для stdlib/math/string. Docker не требуется.
+#[tauri::command]
+async fn transpile_c_to_rust(code: String) -> Result<TranspileResult, String> {
+    info!(
+        "Запуск транспиляции C -> Rust, длина кода: {} символов",
+        code.len()
+    );
+
+    let result = tokio::task::spawn_blocking(move || -> Result<TranspileResult, String> {
+        // Шаг 1: парсинг C → JSON AST
+        let parsed = CNativeParser::parse(&code)
+            .map_err(|e| format!("Ошибка парсинга C кода: {e}"))?;
+
+        if !parsed.errors.is_empty() {
+            info!(
+                "Предупреждения парсера ({}): {:?}",
+                parsed.errors.len(),
+                parsed.errors
+            );
+        }
+
+        // Шаг 2: генерация Rust из AST
+        let generated = RustGen::generate(&parsed.ast_json)
+            .map_err(|e| format!("Ошибка генерации Rust кода: {e}"))?;
+
+        // Шаг 3: библиотечный мост C ↔ Rust
+        let bridged = libraries::bridge(&generated.code, &parsed.includes);
+
+        let mut diagnostics = generated.diagnostics;
+        for rewrite in &bridged.report.rewrites {
+            diagnostics.push(format!("bridge: {rewrite}"));
+        }
+
+        info!(
+            "Транспиляция C -> Rust завершена: библиотеки {:?}, переписываний {}",
+            bridged.report.libraries,
+            bridged.report.rewrites.len()
+        );
+
+        Ok(TranspileResult {
+            success: true,
+            output: Some(bridged.code),
+            error: None,
+            ast_json: Some(parsed.ast_json),
+            diagnostics: if diagnostics.is_empty() {
+                None
+            } else {
+                Some(diagnostics)
+            },
+        })
+    })
+    .await
+    .map_err(|e| format!("Ошибка выполнения генератора: {e}"))?;
+
+    result
+}
+
 /// Проверка статуса Docker и парсеров
 #[tauri::command]
 async fn check_parser_status() -> ParserStatus {
@@ -316,7 +382,7 @@ async fn check_parser_status() -> ParserStatus {
     ParserStatus {
         docker_available,
         parsers: vec!["C".to_string()],
-        generators: vec!["Python".to_string()],
+        generators: vec!["Python".to_string(), "Rust".to_string()],
     }
 }
 
@@ -427,9 +493,10 @@ async fn get_supported_languages() -> serde_json::Value {
 
     serde_json::json!({
         "input": ["c", "fortran", "php", "cobol"],
-        "output": ["python", "java", "go"],
+        "output": ["python", "rust", "java", "go"],
         "pairs": [
             {"from": "c", "to": "python"},
+            {"from": "c", "to": "rust"},
             {"from": "fortran", "to": "python"},
             {"from": "c", "to": "java"},
             {"from": "c", "to": "go"}
@@ -453,6 +520,17 @@ async fn simple_transpile(
             Ok(result
                 .output
                 .unwrap_or_else(|| "# Пустой результат".to_string()))
+        } else {
+            Err(result
+                .error
+                .unwrap_or_else(|| "Неизвестная ошибка".to_string()))
+        }
+    } else if from_lang == "c" && to_lang == "rust" {
+        // Нативная цепочка C -> Rust
+        let result = transpile_c_to_rust(code).await?;
+
+        if result.success {
+            Ok(result.output.unwrap_or_default())
         } else {
             Err(result
                 .error
@@ -530,11 +608,12 @@ async fn transpile_fortran_to_python(code: String) -> Result<TranspileResult, St
     let f2c_result = transpile_fortran_to_c(code).await?;
 
     if !f2c_result.success {
-        return Ok(TranspileResult {
+        return Ok( TranspileResult {
             success: false,
             output: None,
             error: f2c_result.error,
             ast_json: None,
+diagnostics: None,
         });
     }
 
@@ -551,11 +630,12 @@ async fn transpile_fortran_to_python(code: String) -> Result<TranspileResult, St
 
     // Если после очистки код стал пустым
     if cleaned_c_code.trim().is_empty() {
-        return Ok(TranspileResult {
+        return Ok( TranspileResult {
             success: false,
             output: None,
             error: Some("Код пуст после очистки".to_string()),
             ast_json: None,
+diagnostics: None,
         });
     }
 
@@ -1053,6 +1133,7 @@ pub fn run() {
             open_file_with_filter,
             save_file_with_filter,
             transpile_c_to_python,
+            transpile_c_to_rust,
             transpile_fortran_to_c,
             transpile_fortran_to_python,
             check_parser_status,

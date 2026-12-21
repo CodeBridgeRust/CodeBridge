@@ -243,7 +243,9 @@ impl PythonGenerator {
 
         // Собираем параметры функции и определяем, какие из них указатели
         let mut params = Vec::new();
-        let mut pointer_params = std::collections::HashSet::new();
+        // BTreeSet — детерминированный порядок обхода (HashSet даёт случайный,
+        // из-за чего строки-комментарии `# x: Reference` плыли между прогонами).
+        let mut pointer_params = std::collections::BTreeSet::new();
 
         // 1. Проверяем атрибут param_names (добавлен в c_parser)
         if let Some(param_names) = node.attributes.get("param_names") {

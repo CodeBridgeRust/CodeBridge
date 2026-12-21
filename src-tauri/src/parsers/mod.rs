@@ -5,6 +5,7 @@
 //! - `c_parser/` - парсер C кода (pycparser + Docker)
 //! - `mod.rs` - общий трейт Parser для всех парсеров
 
+pub mod c_native;
 pub mod c_parser;
 
 use anyhow::Result;

@@ -7,6 +7,7 @@ export const languageMap = {
     'cobol': 'cobol',
     // Выходные языки
     'python': 'python',
+    'rust': 'rust',
     'java': 'java',
     'go': 'go'
 };

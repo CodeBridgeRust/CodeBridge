@@ -1,0 +1,23 @@
+{
+  "version": "1.0", "language": "c", "source_length": 120, "root": 0,
+  "nodes": [
+    { "kind": "TranslationUnit", "span": {"start":0,"end":120}, "children": [1,2], "data": null },
+    { "kind": "VariableDeclaration", "span": {"start":0,"end":12}, "children": [3],
+      "data": { "type": "VariableDecl", "name": "P", "storage_class": "extern" } },
+    { "kind": "FunctionDefinition", "span": {"start":13,"end":120}, "children": [4,5],
+      "data": { "type": "FunctionDef", "name": "second", "storage_class": "" } },
+    { "kind": "PointerType", "span": {"start":7,"end":12}, "children": [6], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":13,"end":16}, "children": [7], "data": null },
+    { "kind": "CompoundStatement", "span": {"start":23,"end":120}, "children": [8], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":7,"end":10}, "children": [7], "data": null },
+    { "kind": "Identifier", "span": {"start":7,"end":10}, "children": [],
+      "data": { "type": "Identifier", "name": "int" } },
+    { "kind": "ReturnStatement", "span": {"start":25,"end":37}, "children": [9], "data": null },
+    { "kind": "IndexExpr", "span": {"start":32,"end":39}, "children": [10,11], "data": { "type": "IndexExpr" } },
+    { "kind": "Identifier", "span": {"start":32,"end":33}, "children": [],
+      "data": { "type": "Identifier", "name": "P" } },
+    { "kind": "IntegerLiteral", "span": {"start":34,"end":35}, "children": [],
+      "data": { "type": "IntegerLiteral", "value": "1", "suffix": null } }
+  ],
+  "errors": []
+}

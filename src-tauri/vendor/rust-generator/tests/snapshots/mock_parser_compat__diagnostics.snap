@@ -1,0 +1,62 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "serde_json::to_string_pretty(&report).unwrap()"
+---
+{
+  "call_and_assign": {
+    "diagnostics": [
+      {
+        "code": "W_UNSUPPORTED_CONSTRUCT",
+        "message": "statement AssignmentExpr is lowered in a later task",
+        "node_kind": "AssignmentExpr",
+        "severity": "warning",
+        "span": {
+          "end": 57,
+          "start": 45
+        }
+      }
+    ],
+    "status": "partial"
+  },
+  "char_literal_stub": {
+    "diagnostics": [
+      {
+        "code": "W_UNSUPPORTED_CHAR_LITERAL",
+        "message": "char literal \"'a'\" is lossy; emitted as the c_int stub",
+        "node_kind": "CharLiteral",
+        "severity": "warning",
+        "span": {
+          "end": 28,
+          "start": 25
+        }
+      },
+      {
+        "code": "W_UNSUPPORTED_CHAR_LITERAL",
+        "message": "char literal \"L'�'\" is lossy; emitted as the u32 stub",
+        "node_kind": "CharLiteral",
+        "severity": "warning",
+        "span": {
+          "end": 58,
+          "start": 55
+        }
+      }
+    ],
+    "status": "partial"
+  },
+  "minimal_main": {
+    "diagnostics": [],
+    "status": "success"
+  },
+  "pointer_arith": {
+    "diagnostics": [],
+    "status": "success"
+  },
+  "struct_and_enum": {
+    "diagnostics": [],
+    "status": "success"
+  },
+  "typedef_and_string_array": {
+    "diagnostics": [],
+    "status": "success"
+  }
+}

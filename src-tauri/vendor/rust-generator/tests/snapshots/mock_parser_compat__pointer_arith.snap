@@ -1,0 +1,11 @@
+---
+source: crates/rust-generator/../../tests/mock_parser_compat.rs
+expression: "&result.code"
+---
+extern "C" {
+    static P: *mut i32;
+}
+
+pub unsafe extern "C" fn second() -> i32 {
+    return unsafe { *P.add(1) };
+}

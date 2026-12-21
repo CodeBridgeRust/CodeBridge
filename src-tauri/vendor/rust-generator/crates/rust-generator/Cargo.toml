@@ -1,0 +1,38 @@
+[package]
+name = "rust-generator"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "GPL-3.0-only"
+description = "Rust code generator: transforms C AST JSON into Rust source code"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+jsonschema = "0.20"
+
+[dev-dependencies]
+# Snapshot gate for the mock-parser fixtures (`docs/ast-compatibility.md` §8.2 p.3).
+insta = "1.49.0"
+# Property test for `util::escape::escape_rust_string` (ТЗ §13.16 / codegen-map §3.14).
+proptest = "1"
+# Pipeline benchmarks (task 7.5, ТЗ §20.26): `benches/pipeline.rs`.
+criterion = "0.5"
+
+# Workspace-level compile tests (ТЗ §10 layout): generated Rust is built with
+# `rustc --edition 2021 -D warnings`.
+[[test]]
+name = "compile_generated"
+path = "../../tests/compile_generated.rs"
+
+# Mock-parser compatibility test (ТЗ §16.11): handwritten, non-`c-parser` AST
+# JSON that must pass jsonschema, be accepted by `generate` and compile.
+[[test]]
+name = "mock_parser_compat"
+path = "../../tests/mock_parser_compat.rs"
+
+# Criterion pipeline benchmarks: json_parse / deserialization / lowering /
+# emission / total on a ≥ 1 MiB synthetic AST (docs/benchmarks.md).
+[[bench]]
+name = "pipeline"
+harness = false

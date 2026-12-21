@@ -1,0 +1,30 @@
+{
+  "version": "1.0", "language": "c", "source_length": 120, "root": 0,
+  "nodes": [
+    { "kind": "TranslationUnit", "span": {"start":0,"end":120}, "children": [1,2,3], "data": null },
+    { "kind": "StructDeclaration", "span": {"start":0,"end":29}, "children": [4,5],
+      "data": { "type": "StructDef", "name": "Point" } },
+    { "kind": "EnumDeclaration", "span": {"start":30,"end":62}, "children": [6,7],
+      "data": { "type": "EnumDef", "name": "Color" } },
+    { "kind": "FunctionDefinition", "span": {"start":63,"end":120}, "children": [8,9],
+      "data": { "type": "FunctionDef", "name": "pick", "storage_class": "" } },
+    { "kind": "ParameterDeclaration", "span": {"start":14,"end":19}, "children": [10],
+      "data": { "type": "ParameterDecl", "name": "x" } },
+    { "kind": "ParameterDeclaration", "span": {"start":20,"end":25}, "children": [11],
+      "data": { "type": "ParameterDecl", "name": "y" } },
+    { "kind": "Enumerator", "span": {"start":36,"end":39}, "children": [],
+      "data": { "type": "Enumerator", "name": "RED" } },
+    { "kind": "Enumerator", "span": {"start":41,"end":49}, "children": [],
+      "data": { "type": "Enumerator", "name": "GREEN", "value": "3" } },
+    { "kind": "TypeSpecifier", "span": {"start":63,"end":66}, "children": [12], "data": null },
+    { "kind": "CompoundStatement", "span": {"start":72,"end":120}, "children": [13], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":14,"end":17}, "children": [12], "data": null },
+    { "kind": "TypeSpecifier", "span": {"start":20,"end":23}, "children": [12], "data": null },
+    { "kind": "Identifier", "span": {"start":14,"end":17}, "children": [],
+      "data": { "type": "Identifier", "name": "int" } },
+    { "kind": "ReturnStatement", "span": {"start":74,"end":81}, "children": [14], "data": null },
+    { "kind": "Identifier", "span": {"start":78,"end":83}, "children": [],
+      "data": { "type": "Identifier", "name": "GREEN" } }
+  ],
+  "errors": []
+}

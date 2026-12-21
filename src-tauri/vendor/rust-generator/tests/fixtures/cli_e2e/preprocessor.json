@@ -1,0 +1,9 @@
+{
+  "version": "1.0", "language": "c", "source_length": 100, "root": 0,
+  "nodes": [
+    { "kind": "TranslationUnit", "span": {"start":0,"end":10}, "children": [1], "data": null },
+    { "kind": "PreprocessorInclude", "span": {"start":10,"end":25}, "children": [],
+      "data": { "type": "PreprocessorDirective", "directive": "include", "argument": "<stdio.h>" } }
+  ],
+  "errors": []
+}

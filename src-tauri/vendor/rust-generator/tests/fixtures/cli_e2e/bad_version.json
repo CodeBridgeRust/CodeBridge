@@ -1,0 +1,7 @@
+{
+  "version": "2.0", "language": "c", "source_length": 100, "root": 0,
+  "nodes": [
+    { "kind": "TranslationUnit", "span": {"start":0,"end":10}, "children": [], "data": null }
+  ],
+  "errors": []
+}
