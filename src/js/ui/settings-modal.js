@@ -91,13 +91,16 @@ export function initSettingsModal() {
     // Инициализация настроек
     initSettingsValues();
 
+    // Инициализация настроек ИИ
+    initLlmSettings();
+
     // Навигация через табы
     setupTabs();
 
     console.log('Settings modal initialized');
 }
 
-function saveSettings(e) {
+async function saveSettings(e) {
     if (e) e.preventDefault();
 
     // Сохраняем тему в localStorage (тема уже применена в реальном времени)
@@ -126,10 +129,19 @@ function saveSettings(e) {
         applyTabSize(parseInt(tabSizeSelect.value, 10));
     }
 
+    // Сохраняем настройки ИИ (в каталоге конфигурации приложения)
+    try {
+        const { invoke } = window.__TAURI__.core;
+        await invoke('llm_save_config', { config: collectLlmConfig() });
+    } catch (error) {
+        console.error('Ошибка сохранения настроек ИИ:', error);
+        alert('Не удалось сохранить настройки ИИ: ' + error);
+    }
+
     closeSettings();
 }
 
-function resetSettings(e) {
+async function resetSettings(e) {
     if (e) e.preventDefault();
     
     if (confirm('Вы уверены, что хотите сбросить все настройки?')) {
@@ -137,6 +149,14 @@ function resetSettings(e) {
         localStorage.removeItem(COMPACT_MODE_KEY);
         localStorage.removeItem(FONT_SIZE_KEY);
         localStorage.removeItem(TAB_SIZE_KEY);
+
+        // Сбрасываем и настройки ИИ
+        try {
+            const { invoke } = window.__TAURI__.core;
+            await invoke('llm_save_config', { config: defaultLlmConfig() });
+        } catch (error) {
+            console.error('Ошибка сброса настроек ИИ:', error);
+        }
         
         // Перезагружаем страницу для применения настроек по умолчанию
         window.location.reload();
@@ -340,6 +360,145 @@ function updateServiceIndicator(dot, label, isReady) {
 async function handleRefreshDependencies() {
     const { startRefreshProcess } = await import('./progress-modal.js');
     await startRefreshProcess();
+}
+
+// ---------------------------------------------------------------------------
+// Настройки ИИ по API
+// ---------------------------------------------------------------------------
+
+// Плейсхолдеры полей для стандартных провайдеров
+const LLM_PLACEHOLDERS = {
+    openai: {
+        url: 'https://api.openai.com/v1',
+        model: 'например gpt-4o-mini',
+    },
+    anthropic: {
+        url: 'https://api.anthropic.com',
+        model: 'например claude-sonnet-4-5',
+    },
+};
+
+const LLM_REASONING_LEVELS = ['off', 'low', 'medium', 'high'];
+
+function defaultLlmConfig() {
+    return {
+        enabled: false,
+        provider: 'openai',
+        base_url: '',
+        api_key: '',
+        model: '',
+        reasoning: 'medium',
+        vision: false,
+    };
+}
+
+function collectLlmConfig() {
+    return {
+        enabled: document.getElementById('llm-enabled').checked,
+        provider: document.getElementById('llm-provider').value,
+        base_url: document.getElementById('llm-base-url').value.trim(),
+        api_key: document.getElementById('llm-api-key').value.trim(),
+        model: document.getElementById('llm-model').value.trim(),
+        reasoning: document.getElementById('llm-reasoning').value,
+        vision: document.getElementById('llm-vision').checked,
+    };
+}
+
+function applyLlmConfig(config) {
+    document.getElementById('llm-enabled').checked = !!config.enabled;
+    document.getElementById('llm-provider').value =
+        config.provider === 'anthropic' ? 'anthropic' : 'openai';
+    document.getElementById('llm-base-url').value = config.base_url || '';
+    document.getElementById('llm-api-key').value = config.api_key || '';
+    document.getElementById('llm-model').value = config.model || '';
+    document.getElementById('llm-reasoning').value = LLM_REASONING_LEVELS.includes(config.reasoning)
+        ? config.reasoning
+        : 'medium';
+    document.getElementById('llm-vision').checked = !!config.vision;
+    updateLlmGroupVisibility();
+    updateLlmPlaceholders();
+}
+
+function updateLlmGroupVisibility() {
+    const group = document.getElementById('llm-settings-group');
+    const toggle = document.getElementById('llm-enabled');
+    if (group && toggle) {
+        group.style.display = toggle.checked ? '' : 'none';
+    }
+}
+
+function updateLlmPlaceholders() {
+    const provider = document.getElementById('llm-provider').value;
+    const placeholders = LLM_PLACEHOLDERS[provider] || LLM_PLACEHOLDERS.openai;
+    document.getElementById('llm-base-url').placeholder = placeholders.url;
+    document.getElementById('llm-model').placeholder = placeholders.model;
+}
+
+function setLlmStatusBadge(className, text, title) {
+    const badge = document.getElementById('llm-status');
+    if (!badge) return;
+    badge.className = 'badge ' + className;
+    badge.textContent = text;
+    if (title !== undefined) badge.title = title;
+}
+
+async function loadLlmSettings() {
+    if (!document.getElementById('llm-settings-group')) return;
+
+    updateLlmGroupVisibility();
+    updateLlmPlaceholders();
+
+    try {
+        const { invoke } = window.__TAURI__.core;
+        const config = await invoke('llm_get_config');
+        applyLlmConfig(config);
+    } catch (error) {
+        console.error('Ошибка загрузки настроек ИИ:', error);
+    }
+}
+
+async function checkLlmConnection() {
+    const button = document.getElementById('llm-check-btn');
+    button.disabled = true;
+    setLlmStatusBadge('badge-secondary', 'Проверка...', 'Отправка тестового запроса');
+
+    try {
+        const { invoke } = window.__TAURI__.core;
+        const result = await invoke('llm_check_connection', { config: collectLlmConfig() });
+
+        if (result.ok) {
+            setLlmStatusBadge('badge-success', 'Подключено', result.message);
+        } else {
+            setLlmStatusBadge('badge-error', 'Ошибка', result.message);
+        }
+        console.log('Проверка подключения к ИИ:', result);
+    } catch (error) {
+        console.error('Ошибка проверки подключения к ИИ:', error);
+        setLlmStatusBadge('badge-error', 'Ошибка', String(error));
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function initLlmSettings() {
+    if (!document.getElementById('llm-settings-group')) return;
+
+    const enabledToggle = document.getElementById('llm-enabled');
+    if (enabledToggle) {
+        enabledToggle.addEventListener('change', updateLlmGroupVisibility);
+    }
+
+    const providerSelect = document.getElementById('llm-provider');
+    if (providerSelect) {
+        providerSelect.addEventListener('change', updateLlmPlaceholders);
+    }
+
+    const checkButton = document.getElementById('llm-check-btn');
+    if (checkButton) {
+        checkButton.addEventListener('click', checkLlmConnection);
+    }
+
+    loadLlmSettings();
 }
 
 // Экспортируем функцию для обновления статусов после переустановки

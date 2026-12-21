@@ -1198,3 +1198,105 @@ html[data-bs-theme="light"] .progress-log,
 :root[data-bs-theme="light"] .progress-log {
     background: rgba(0, 0, 0, 0.05);
 }
+
+/* ------------------------------------------------------------------ */
+/* ИИ по API                                                           */
+/* ------------------------------------------------------------------ */
+
+.llm-subsection {
+    margin: var(--spacing-lg) 0;
+}
+
+.llm-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    margin-bottom: var(--spacing-md);
+}
+
+.llm-field-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+}
+
+.llm-field-hint {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    line-height: var(--line-height-normal);
+}
+
+.llm-input {
+    height: var(--component-height-sm);
+    padding: 0 var(--spacing-sm);
+    font-family: var(--font-family-ui);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    backdrop-filter: blur(var(--blur-sm));
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+
+.llm-input::placeholder {
+    color: var(--text-tertiary);
+}
+
+.llm-input:hover {
+    border-color: var(--glass-border-strong);
+    background-color: var(--glass-bg-light);
+}
+
+.llm-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-focus);
+}
+
+.llm-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+}
+
+.llm-field-row .llm-field {
+    margin-bottom: 0;
+}
+
+.llm-field-row .jb-select {
+    width: 100%;
+}
+
+.llm-field-switch {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: var(--radius-lg);
+}
+
+.llm-switch-info {
+    min-width: 0;
+}
+
+.llm-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .llm-field-row {
+        grid-template-columns: 1fr;
+    }
+}

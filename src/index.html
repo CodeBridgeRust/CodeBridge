@@ -347,19 +347,83 @@
                     <section id="integrations" class="settings-section">
                         <h2 class="section-title">Интеграции</h2>
 
-                        <div class="setting-item disabled">
+                        <div class="setting-item">
                             <div class="setting-info">
-                                <label class="setting-label">Локальный LLM</label>
-                                <p class="setting-description">Использование локальной языковой модели для улучшения транспиляции</p>
+                                <label class="setting-label">ИИ по API</label>
+                                <p class="setting-description">Нейросеть через OpenAI- или Anthropic-совместимый API (стандартный или свой URL + ключ) для улучшения транспиляции</p>
                             </div>
                             <div class="setting-control">
                                 <label class="jb-switch">
-                                    <input type="checkbox" id="llm-toggle" disabled>
+                                    <input type="checkbox" id="llm-enabled">
                                     <span class="switch-track">
                                         <span class="switch-thumb"></span>
                                     </span>
                                 </label>
-                                <span class="badge badge-secondary ml-2">Скоро</span>
+                            </div>
+                        </div>
+
+                        <!-- Настройки подключения к нейросети -->
+                        <div class="settings-subsection llm-subsection" id="llm-settings-group" style="display: none;">
+                            <h3 class="subsection-title">Подключение нейросети</h3>
+                            <p class="subsection-description">Стандартные провайдеры и любые совместимые эндпоинты: укажите свой URL и API-ключ</p>
+
+                            <div class="llm-field">
+                                <label class="llm-field-label" for="llm-provider">Провайдер API</label>
+                                <select id="llm-provider" class="jb-select">
+                                    <option value="openai">OpenAI-совместимый</option>
+                                    <option value="anthropic">Anthropic-совместимый</option>
+                                </select>
+                            </div>
+
+                            <div class="llm-field">
+                                <label class="llm-field-label" for="llm-base-url">URL API</label>
+                                <input type="text" id="llm-base-url" class="llm-input" placeholder="https://api.openai.com/v1" spellcheck="false" autocomplete="off">
+                                <p class="llm-field-hint">Можно указать и полный endpoint — на /chat/completions или /v1/messages</p>
+                            </div>
+
+                            <div class="llm-field">
+                                <label class="llm-field-label" for="llm-api-key">API-ключ</label>
+                                <input type="password" id="llm-api-key" class="llm-input" placeholder="sk-..." autocomplete="off">
+                            </div>
+
+                            <div class="llm-field">
+                                <label class="llm-field-label" for="llm-model">Модель</label>
+                                <input type="text" id="llm-model" class="llm-input" placeholder="например gpt-4o-mini" spellcheck="false" autocomplete="off">
+                            </div>
+
+                            <div class="llm-field-row">
+                                <div class="llm-field">
+                                    <label class="llm-field-label" for="llm-reasoning">Уровень размышления</label>
+                                    <select id="llm-reasoning" class="jb-select">
+                                        <option value="off">Выключен</option>
+                                        <option value="low">Низкий</option>
+                                        <option value="medium" selected>Средний</option>
+                                        <option value="high">Высокий</option>
+                                    </select>
+                                </div>
+                                <div class="llm-field llm-field-switch">
+                                    <div class="llm-switch-info">
+                                        <label class="llm-field-label">Зрение</label>
+                                        <p class="llm-field-hint">Передача изображений мультимодальной модели</p>
+                                    </div>
+                                    <label class="jb-switch">
+                                        <input type="checkbox" id="llm-vision">
+                                        <span class="switch-track">
+                                            <span class="switch-thumb"></span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="llm-actions">
+                                <button class="jb-button jb-button-secondary" id="llm-check-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                    </svg>
+                                    <span>Проверить подключение</span>
+                                </button>
+                                <span id="llm-status" class="badge badge-secondary" title="Нажмите «Проверить подключение»">Не проверено</span>
                             </div>
                         </div>
 

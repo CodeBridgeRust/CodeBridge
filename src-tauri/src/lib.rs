@@ -4,6 +4,7 @@ pub mod generators;
 pub mod libraries;
 pub mod parsers;
 pub mod docker;
+pub mod llm;
 
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
@@ -46,6 +47,29 @@ struct ParserStatus {
     docker_available: bool,
     parsers: Vec<String>,
     generators: Vec<String>,
+}
+
+/// При включённом ИИ дорабатывает успешный результат транспиляции внешней
+/// нейросетью. Ошибки ИИ не валят транспиляцию — уходят в диагностику.
+async fn apply_llm_refinement(
+    app: &AppHandle,
+    source: &str,
+    from_lang: &str,
+    to_lang: &str,
+    result: &mut TranspileResult,
+) {
+    if !result.success {
+        return;
+    }
+    let output = result.output.clone().unwrap_or_default();
+    let outcome = llm::refine_output(app, source, from_lang, to_lang, &output).await;
+    result.output = Some(outcome.output);
+    if let Some(note) = outcome.note {
+        result
+            .diagnostics
+            .get_or_insert_with(Vec::new)
+            .push(note);
+    }
 }
 
 #[tauri::command]
@@ -186,8 +210,8 @@ async fn save_file_async(
     }
 }
 
-#[tauri::command]
-async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> {
+/// Ядро транспиляции C -> Python (без ИИ-доработки)
+async fn transpile_c_to_python_core(code: String) -> Result<TranspileResult, String> {
     info!(
         "Запуск транспиляции C -> Python, длина кода: {} символов",
         code.len()
@@ -309,12 +333,20 @@ diagnostics: None,
         }
     }
 }
+
+/// Команда транспиляции C -> Python с опциональной ИИ-доработкой
+#[tauri::command]
+async fn transpile_c_to_python(app: AppHandle, code: String) -> Result<TranspileResult, String> {
+    let mut result = transpile_c_to_python_core(code.clone()).await?;
+    apply_llm_refinement(&app, &code, "C", "Python", &mut result).await;
+    Ok(result)
+}
 /// Транспиляция C -> Rust нативной цепочкой:
 /// C → c-parser (JSON AST v1.0) → rust-generator → Rust-код,
 /// затем библиотечный мост (`libraries::bridge`): printf → println!,
 /// helper'ы для stdlib/math/string. Docker не требуется.
-#[tauri::command]
-async fn transpile_c_to_rust(code: String) -> Result<TranspileResult, String> {
+/// Ядро транспиляции C -> Rust (без ИИ-доработки)
+async fn transpile_c_to_rust_core(code: String) -> Result<TranspileResult, String> {
     info!(
         "Запуск транспиляции C -> Rust, длина кода: {} символов",
         code.len()
@@ -367,6 +399,14 @@ async fn transpile_c_to_rust(code: String) -> Result<TranspileResult, String> {
     .map_err(|e| format!("Ошибка выполнения генератора: {e}"))?;
 
     result
+}
+
+/// Команда транспиляции C -> Rust с опциональной ИИ-доработкой
+#[tauri::command]
+async fn transpile_c_to_rust(app: AppHandle, code: String) -> Result<TranspileResult, String> {
+    let mut result = transpile_c_to_rust_core(code.clone()).await?;
+    apply_llm_refinement(&app, &code, "C", "Rust", &mut result).await;
+    Ok(result)
 }
 
 /// Проверка статуса Docker и парсеров
@@ -506,6 +546,7 @@ async fn get_supported_languages() -> serde_json::Value {
 
 #[tauri::command]
 async fn simple_transpile(
+    app: AppHandle,
     code: String,
     from_lang: String,
     to_lang: String,
@@ -514,7 +555,7 @@ async fn simple_transpile(
 
     if from_lang == "c" && to_lang == "python" {
         // Вызываем основную функцию
-        let result = transpile_c_to_python(code).await?;
+        let result = transpile_c_to_python(app.clone(), code).await?;
 
         if result.success {
             Ok(result
@@ -527,7 +568,7 @@ async fn simple_transpile(
         }
     } else if from_lang == "c" && to_lang == "rust" {
         // Нативная цепочка C -> Rust
-        let result = transpile_c_to_rust(code).await?;
+        let result = transpile_c_to_rust(app, code).await?;
 
         if result.success {
             Ok(result.output.unwrap_or_default())
@@ -597,7 +638,7 @@ async fn transpile_fortran_to_c(fortran_code: String) -> Result<F2CResult, Strin
 
 /// Полная цепочка Fortran -> C -> Python
 #[tauri::command]
-async fn transpile_fortran_to_python(code: String) -> Result<TranspileResult, String> {
+async fn transpile_fortran_to_python(app: AppHandle, code: String) -> Result<TranspileResult, String> {
     info!(
         "Запуск транспиляции Fortran -> Python, длина кода: {} символов",
         code.len()
@@ -605,7 +646,7 @@ async fn transpile_fortran_to_python(code: String) -> Result<TranspileResult, St
 
     // Шаг 1: Конвертируем Fortran -> C
     info!("Шаг 1: Конвертация Fortran -> C...");
-    let f2c_result = transpile_fortran_to_c(code).await?;
+    let f2c_result = transpile_fortran_to_c(code.clone()).await?;
 
     if !f2c_result.success {
         return Ok( TranspileResult {
@@ -639,9 +680,11 @@ diagnostics: None,
         });
     }
 
-    // Шаг 3: Парсим C код в AST и генерируем Python
+    // Шаг 3: Парсим C код в AST и генерируем Python (ИИ-доработка применяется
+    // один раз — уже к результату полной цепочки)
     info!("Шаг 3: Парсинг C -> AST и генерация Python...");
-    let python_result = transpile_c_to_python(cleaned_c_code).await?;
+    let mut python_result = transpile_c_to_python_core(cleaned_c_code.clone()).await?;
+    apply_llm_refinement(&app, &code, "Fortran", "Python", &mut python_result).await;
 
     if python_result.success {
         info!("Транспиляция Fortran -> Python успешна");
@@ -1148,6 +1191,9 @@ pub fn run() {
             simple_transpile,
             docker::check_docker_services_status,
             docker::run_refresh_script,
+            llm::llm_get_config,
+            llm::llm_save_config,
+            llm::llm_check_connection,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
