@@ -8,7 +8,7 @@
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 /// Имя файла конфигурации в каталоге настроек приложения
 const CONFIG_FILE: &str = "llm-config.json";
@@ -67,12 +67,26 @@ pub struct LlmCheckResult {
     pub message: String,
 }
 
-/// Результат ИИ-доработки транспиляции
-pub struct RefineOutcome {
-    /// Итоговый код (доработанный или исходный)
+/// Результат чат-запроса
+#[derive(Debug, Clone, Default)]
+pub struct ChatResult {
+    /// Ответ модели (код/текст)
+    pub content: String,
+    /// Цепочка рассуждения модели (reasoning/thinking), если модель её отдаёт
+    pub reasoning: String,
+}
+
+/// Результат ручной ИИ-оптимизации результата транспиляции
+#[derive(Debug, Serialize)]
+pub struct RefineResult {
+    /// Итоговый код
     pub output: String,
-    /// Пояснение для диагностики (применена доработка / пропущена / ошибка)
-    pub note: Option<String>,
+    /// Цепочка рассуждения модели (может быть пустой)
+    pub reasoning: String,
+    /// Была ли применена доработка (код изменился)
+    pub applied: bool,
+    /// Пояснение для UI
+    pub note: String,
 }
 
 // ---------------------------------------------------------------------------
@@ -244,8 +258,9 @@ fn truncate(s: &str, max_chars: usize) -> String {
     }
 }
 
-/// Разбор успешного ответа OpenAI-/Anthropic-совместимого API в текст
-fn parse_chat_response(text: &str, is_anthropic: bool) -> Result<String, String> {
+/// Разбор успешного ответа OpenAI-/Anthropic-совместимого API (не-SSE)
+/// в текст ответа и цепочку рассуждения
+fn parse_chat_response(text: &str, is_anthropic: bool) -> Result<ChatResult, String> {
     let json: serde_json::Value = serde_json::from_str(text).map_err(|e| {
         format!("Некорректный ответ API: {e} (получено: {})", truncate(text, 200))
     })?;
@@ -258,29 +273,125 @@ fn parse_chat_response(text: &str, is_anthropic: bool) -> Result<String, String>
         return Err(format!("Ошибка API: {msg}"));
     }
 
+    let mut result = ChatResult::default();
+
     if is_anthropic {
-        let mut out = String::new();
         if let Some(blocks) = json.get("content").and_then(|v| v.as_array()) {
             for block in blocks {
-                if block.get("type").and_then(|v| v.as_str()) == Some("text") {
-                    if let Some(part) = block.get("text").and_then(|v| v.as_str()) {
-                        out.push_str(part);
+                match block.get("type").and_then(|v| v.as_str()) {
+                    Some("text") => {
+                        if let Some(part) = block.get("text").and_then(|v| v.as_str()) {
+                            result.content.push_str(part);
+                        }
                     }
+                    Some("thinking") => {
+                        if let Some(part) = block.get("thinking").and_then(|v| v.as_str()) {
+                            result.reasoning.push_str(part);
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
-        return Ok(out);
+        return Ok(result);
     }
 
     // OpenAI-совместимый формат; reasoning-модели могут вернуть пустой content
-    Ok(json
-        .pointer("/choices/0/message/content")
+    let message = json.pointer("/choices/0/message");
+    result.content = message
+        .and_then(|m| m.get("content"))
         .and_then(|v| v.as_str())
         .unwrap_or_default()
-        .to_string())
+        .to_string();
+    // Поле с рассуждением зависит от провайдера/модели
+    for key in ["reasoning_content", "reasoning", "thinking"] {
+        if let Some(part) = message
+            .and_then(|m| m.get(key))
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            result.reasoning.push_str(part);
+            break;
+        }
+    }
+    Ok(result)
 }
 
-/// Выполнение чат-запроса к настроенному провайдеру
+/// Обработка одного SSE-события `data:` — возвращает дельты
+/// `(это рассуждение?, текст)` и дописывает накопленные части в content/reasoning
+fn apply_sse_data(
+    data: &str,
+    is_anthropic: bool,
+    content: &mut String,
+    reasoning: &mut String,
+) -> Result<Vec<(bool, String)>, String> {
+    let json: serde_json::Value = serde_json::from_str(data).map_err(|e| {
+        format!("Некорректный SSE-фрагмент: {e} (получено: {})", truncate(data, 160))
+    })?;
+
+    if let Some(err) = json.get("error") {
+        let msg = err
+            .get("message")
+            .and_then(|v| v.as_str())
+            .unwrap_or("неизвестная ошибка");
+        return Err(format!("Ошибка API: {msg}"));
+    }
+
+    let mut deltas = Vec::new();
+
+    if is_anthropic {
+        // Нас интересуют только дельты контента и thinking-блоков
+        let is_delta = json.get("type").and_then(|v| v.as_str()) == Some("content_block_delta");
+        if is_delta {
+            let delta = json.get("delta");
+            match delta.and_then(|d| d.get("type")).and_then(|v| v.as_str()) {
+                Some("text_delta") => {
+                    if let Some(part) = delta.and_then(|d| d.get("text")).and_then(|v| v.as_str())
+                    {
+                        content.push_str(part);
+                        deltas.push((false, part.to_string()));
+                    }
+                }
+                Some("thinking_delta") => {
+                    if let Some(part) =
+                        delta.and_then(|d| d.get("thinking")).and_then(|v| v.as_str())
+                    {
+                        reasoning.push_str(part);
+                        deltas.push((true, part.to_string()));
+                    }
+                }
+                _ => {}
+            }
+        }
+        return Ok(deltas);
+    }
+
+    // OpenAI-совместимые стримы: дельты в choices[0].delta
+    if let Some(choice) = json.pointer("/choices/0") {
+        let delta = choice.get("delta").or_else(|| choice.get("message"));
+        if let Some(delta) = delta {
+            if let Some(part) = delta.get("content").and_then(|v| v.as_str()) {
+                if !part.is_empty() {
+                    content.push_str(part);
+                    deltas.push((false, part.to_string()));
+                }
+            }
+            for key in ["reasoning_content", "reasoning", "thinking"] {
+                if let Some(part) = delta.get(key).and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+                {
+                    reasoning.push_str(part);
+                    deltas.push((true, part.to_string()));
+                    break;
+                }
+            }
+        }
+    }
+    Ok(deltas)
+}
+
+/// Выполнение чат-запроса к настроенному провайдеру со стримингом.
+/// Дельты цепочки рассуждения по мере поступления передаются в `on_reasoning`.
+/// Если сервер отвечает одним JSON (без SSE), результат разбирается как есть.
 async fn chat_complete(
     config: &LlmConfig,
     system: &str,
@@ -288,7 +399,8 @@ async fn chat_complete(
     images: &[String],
     max_tokens: u64,
     timeout_secs: u64,
-) -> Result<String, String> {
+    on_reasoning: Option<&(dyn Fn(&str) + Sync)>,
+) -> Result<ChatResult, String> {
     if config.model.trim().is_empty() {
         return Err("Не указана модель".to_string());
     }
@@ -296,11 +408,14 @@ async fn chat_complete(
     let is_anthropic = config.provider == "anthropic";
 
     let client = reqwest::Client::builder()
+        // Таймаут покрывает весь запрос; для длинных размышлений вызывающий
+        // код передаёт запас по времени
         .timeout(std::time::Duration::from_secs(timeout_secs))
         .build()
         .map_err(|e| format!("Ошибка создания HTTP-клиента: {e}"))?;
 
-    let body = build_request_body(config, system, user, images, max_tokens);
+    let mut body = build_request_body(config, system, user, images, max_tokens);
+    body["stream"] = serde_json::json!(true);
 
     // Часть OpenAI-совместимых API (reasoning-модели) отвергает max_tokens —
     // при такой ошибке повторяем запрос с max_completion_tokens
@@ -329,15 +444,15 @@ async fn chat_complete(
                 request.header("Authorization", format!("Bearer {}", config.api_key.trim()));
         }
 
-        let response = request
+        let mut response = request
             .send()
             .await
             .map_err(|e| format!("Ошибка запроса к {endpoint}: {e}"))?;
 
         let status = response.status();
-        let text = response.text().await.unwrap_or_default();
 
         if !status.is_success() {
+            let text = response.text().await.unwrap_or_default();
             if !is_anthropic
                 && !use_completion_tokens
                 && status.as_u16() == 400
@@ -353,7 +468,53 @@ async fn chat_complete(
             ));
         }
 
-        return parse_chat_response(&text, is_anthropic);
+        // Стриминговый ответ (SSE) — собираем дельты по частям
+        let is_sse = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .map(|v| v.contains("event-stream"))
+            .unwrap_or(false);
+
+        if !is_sse {
+            let text = response.text().await.unwrap_or_default();
+            return parse_chat_response(&text, is_anthropic);
+        }
+
+        let mut buf = String::new();
+        let mut result = ChatResult::default();
+        loop {
+            match response.chunk().await {
+                Ok(Some(chunk)) => {
+                    buf.push_str(&String::from_utf8_lossy(&chunk));
+                    // SSE-события разделены переводом строки; данные — в `data:`
+                    while let Some(pos) = buf.find('\n') {
+                        let line: String = buf[..pos].trim_end_matches('\r').to_string();
+                        buf.drain(..pos + 1);
+                        let data = match line.strip_prefix("data:") {
+                            Some(d) => d.trim(),
+                            None => continue,
+                        };
+                        if data.is_empty() || data == "[DONE]" {
+                            continue;
+                        }
+                        let deltas =
+                            apply_sse_data(data, is_anthropic, &mut result.content, &mut result.reasoning)?;
+                        if let Some(cb) = on_reasoning {
+                            for (is_reasoning, text) in deltas {
+                                if is_reasoning {
+                                    cb(&text);
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(None) => break,
+                Err(e) => return Err(format!("Ошибка чтения потока {endpoint}: {e}")),
+            }
+        }
+
+        return Ok(result);
     }
 }
 
@@ -368,7 +529,13 @@ pub async fn llm_check_connection(config: LlmConfig) -> LlmCheckResult {
     // Связность проверяем без размышления — быстрый и экономный запрос
     probe.reasoning = "off".to_string();
 
-    match chat_complete(&probe, PROBE_SYSTEM, "ping", &[], 16, 30).await {
+    match chat_complete(&probe, PROBE_SYSTEM, "ping", &[], 16, 30, None).await {
+        Ok(result) if result.content.trim().is_empty() && result.reasoning.trim().is_empty() => {
+            LlmCheckResult {
+                ok: false,
+                message: "Эндпоинт ответил пустым сообщением".to_string(),
+            }
+        }
         Ok(_) => LlmCheckResult {
             ok: true,
             message: "Подключение установлено".to_string(),
@@ -402,67 +569,77 @@ fn strip_code_fences(text: &str) -> String {
     text.to_string()
 }
 
-/// ИИ-доработка результата транспиляции.
-/// Если ИИ выключен или не настроен — возвращает исходный результат как есть;
-/// ошибки сети/API не важают транспиляцию, а фиксируются в `note`.
+/// Ручная ИИ-оптимизация результата транспиляции (вызывается кнопкой UI).
+/// Ошибки конфигурации и сети возвращаются как Err — фронтенд показывает их
+/// пользователю; дельты цепочки рассуждения стримятся через `on_reasoning`.
 pub async fn refine_output(
     app: &AppHandle,
     source: &str,
     from_lang: &str,
     to_lang: &str,
     output: &str,
-) -> RefineOutcome {
+    on_reasoning: Option<&(dyn Fn(&str) + Sync)>,
+) -> Result<RefineResult, String> {
     let config = llm_get_config(app.clone());
 
     if !config.enabled {
-        return RefineOutcome {
-            output: output.to_string(),
-            note: None,
-        };
+        return Err("ИИ выключен в настройках".to_string());
     }
     if output.trim().is_empty() {
-        return RefineOutcome {
-            output: output.to_string(),
-            note: None,
-        };
+        return Err("Пустой результат транспиляции — нечего оптимизировать".to_string());
     }
     if config.base_url.trim().is_empty() || config.model.trim().is_empty() {
-        return RefineOutcome {
-            output: output.to_string(),
-            note: Some(
-                "ИИ включён, но URL или модель не заданы — доработка пропущена".to_string(),
-            ),
-        };
+        return Err("Укажите URL API и модель в настройках ИИ".to_string());
     }
 
     let user = format!(
         "Язык-источник: {from_lang}\nЦелевой язык: {to_lang}\n\n=== Исходный код ===\n{source}\n\n=== Результат транспиляции ===\n{output}"
     );
 
-    match chat_complete(&config, REFINE_SYSTEM, &user, &[], 8_192, 180).await {
-        Ok(refined) => {
-            let cleaned = strip_code_fences(&refined);
-            if cleaned.trim().is_empty() {
-                RefineOutcome {
-                    output: output.to_string(),
-                    note: Some("ИИ вернул пустой ответ — оставлен результат транспиляции".to_string()),
-                }
-            } else {
-                info!("ИИ-доработка применена ({} -> {})", from_lang, to_lang);
-                RefineOutcome {
-                    output: cleaned,
-                    note: Some(format!("ИИ-доработка: {}", config.model.trim())),
-                }
-            }
-        }
-        Err(e) => {
-            warn!("ИИ-доработка не удалась: {}", e);
-            RefineOutcome {
-                output: output.to_string(),
-                note: Some(format!("ИИ-доработка не удалась: {e}")),
-            }
-        }
+    let chat = chat_complete(&config, REFINE_SYSTEM, &user, &[], 8_192, 240, on_reasoning).await?;
+    let cleaned = strip_code_fences(&chat.content);
+    if cleaned.trim().is_empty() {
+        return Err("ИИ вернул пустой ответ".to_string());
     }
+
+    let applied = cleaned.trim() != output.trim();
+    info!(
+        "ИИ-оптимизация выполнена ({} -> {}, модель {})",
+        from_lang,
+        to_lang,
+        config.model.trim()
+    );
+
+    Ok(RefineResult {
+        output: cleaned,
+        reasoning: chat.reasoning,
+        applied,
+        note: format!("ИИ-оптимизация: {}", config.model.trim()),
+    })
+}
+
+/// Команда для фронтенда: оптимизация результата с стримом рассуждений.
+/// Дельты chain-of-thought рассылаются событием `llm-reasoning`.
+#[tauri::command]
+pub async fn llm_refine(
+    app: AppHandle,
+    source: String,
+    from_lang: String,
+    to_lang: String,
+    output: String,
+) -> Result<RefineResult, String> {
+    let on_reasoning = |delta: &str| {
+        let _ = app.emit("llm-reasoning", delta.to_string());
+    };
+    refine_output(
+        &app,
+        &source,
+        &from_lang,
+        &to_lang,
+        &output,
+        Some(&on_reasoning),
+    )
+    .await
 }
 
 #[cfg(test)]
@@ -510,14 +687,24 @@ mod tests {
     #[test]
     fn parses_openai_response() {
         let body = r#"{"choices":[{"message":{"role":"assistant","content":"pong"}}]}"#;
-        assert_eq!(parse_chat_response(body, false).unwrap(), "pong");
+        assert_eq!(parse_chat_response(body, false).unwrap().content, "pong");
+    }
+
+    #[test]
+    fn parses_openai_reasoning_response() {
+        let body = r#"{"choices":[{"message":{"content":"print(1)","reasoning_content":"Думаем..."}}]}"#;
+        let result = parse_chat_response(body, false).unwrap();
+        assert_eq!(result.content, "print(1)");
+        assert_eq!(result.reasoning, "Думаем...");
     }
 
     #[test]
     fn parses_anthropic_response() {
         let body =
             r#"{"content":[{"type":"thinking","thinking":"..."},{"type":"text","text":"pong"}]}"#;
-        assert_eq!(parse_chat_response(body, true).unwrap(), "pong");
+        let result = parse_chat_response(body, true).unwrap();
+        assert_eq!(result.content, "pong");
+        assert_eq!(result.reasoning, "...");
     }
 
     #[test]
@@ -526,4 +713,68 @@ mod tests {
         let err = parse_chat_response(body, false).unwrap_err();
         assert!(err.contains("invalid api key"));
     }
+
+    #[test]
+    fn applies_openai_sse_deltas() {
+        let mut content = String::new();
+        let mut reasoning = String::new();
+        let deltas = apply_sse_data(
+            r#"{"choices":[{"delta":{"reasoning_content":"Хм...","content":""}}]}"#,
+            false,
+            &mut content,
+            &mut reasoning,
+        )
+        .unwrap();
+        assert_eq!(deltas, vec![(true, "Хм...".to_string())]);
+        assert_eq!(reasoning, "Хм...");
+
+        let deltas = apply_sse_data(
+            r#"{"choices":[{"delta":{"content":"print(1)"}}]}"#,
+            false,
+            &mut content,
+            &mut reasoning,
+        )
+        .unwrap();
+        assert_eq!(deltas, vec![(false, "print(1)".to_string())]);
+        assert_eq!(content, "print(1)");
+    }
+
+    #[test]
+    fn applies_anthropic_sse_deltas() {
+        let mut content = String::new();
+        let mut reasoning = String::new();
+        let deltas = apply_sse_data(
+            r#"{"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"Думаю"}}"#,
+            true,
+            &mut content,
+            &mut reasoning,
+        )
+        .unwrap();
+        assert_eq!(deltas, vec![(true, "Думаю".to_string())]);
+
+        let deltas = apply_sse_data(
+            r#"{"type":"content_block_delta","delta":{"type":"text_delta","text":"pong"}}"#,
+            true,
+            &mut content,
+            &mut reasoning,
+        )
+        .unwrap();
+        assert_eq!(deltas, vec![(false, "pong".to_string())]);
+        assert_eq!(content, "pong");
+    }
+
+    #[test]
+    fn sse_error_event_is_reported() {
+        let mut content = String::new();
+        let mut reasoning = String::new();
+        let err = apply_sse_data(
+            r#"{"error":{"message":"overloaded"}}"#,
+            false,
+            &mut content,
+            &mut reasoning,
+        )
+        .unwrap_err();
+        assert!(err.contains("overloaded"));
+    }
 }
+

@@ -40,29 +40,6 @@ struct ParserStatus {
     generators: Vec<String>,
 }
 
-/// При включённом ИИ дорабатывает успешный результат транспиляции внешней
-/// нейросетью. Ошибки ИИ не валят транспиляцию — уходят в диагностику.
-async fn apply_llm_refinement(
-    app: &AppHandle,
-    source: &str,
-    from_lang: &str,
-    to_lang: &str,
-    result: &mut TranspileResult,
-) {
-    if !result.success {
-        return;
-    }
-    let output = result.output.clone().unwrap_or_default();
-    let outcome = llm::refine_output(app, source, from_lang, to_lang, &output).await;
-    result.output = Some(outcome.output);
-    if let Some(note) = outcome.note {
-        result
-            .diagnostics
-            .get_or_insert_with(Vec::new)
-            .push(note);
-    }
-}
-
 #[tauri::command]
 async fn open_file_with_filter(app: AppHandle, lang: String) -> Result<String, String> {
     info!("Открытие файла с фильтром для языка: {}", lang);
@@ -306,12 +283,10 @@ diagnostics: None,
     }
 }
 
-/// Команда транспиляции C -> Python с опциональной ИИ-доработкой
+/// Команда транспиляции C -> Python (чисто алгоритмическая, без ИИ)
 #[tauri::command]
-async fn transpile_c_to_python(app: AppHandle, code: String) -> Result<TranspileResult, String> {
-    let mut result = transpile_c_to_python_core(code.clone()).await?;
-    apply_llm_refinement(&app, &code, "C", "Python", &mut result).await;
-    Ok(result)
+async fn transpile_c_to_python(code: String) -> Result<TranspileResult, String> {
+    transpile_c_to_python_core(code).await
 }
 /// Транспиляция C -> Rust нативной цепочкой:
 /// C → c-parser (JSON AST v1.0) → rust-generator → Rust-код,
@@ -373,12 +348,10 @@ async fn transpile_c_to_rust_core(code: String) -> Result<TranspileResult, Strin
     result
 }
 
-/// Команда транспиляции C -> Rust с опциональной ИИ-доработкой
+/// Команда транспиляции C -> Rust (чисто алгоритмическая, без ИИ)
 #[tauri::command]
-async fn transpile_c_to_rust(app: AppHandle, code: String) -> Result<TranspileResult, String> {
-    let mut result = transpile_c_to_rust_core(code.clone()).await?;
-    apply_llm_refinement(&app, &code, "C", "Rust", &mut result).await;
-    Ok(result)
+async fn transpile_c_to_rust(code: String) -> Result<TranspileResult, String> {
+    transpile_c_to_rust_core(code).await
 }
 
 /// Проверка статуса парсеров и генераторов
@@ -463,7 +436,6 @@ async fn get_supported_languages() -> serde_json::Value {
 
 #[tauri::command]
 async fn simple_transpile(
-    app: AppHandle,
     code: String,
     from_lang: String,
     to_lang: String,
@@ -472,7 +444,7 @@ async fn simple_transpile(
 
     if from_lang == "c" && to_lang == "python" {
         // Вызываем основную функцию
-        let result = transpile_c_to_python(app.clone(), code).await?;
+        let result = transpile_c_to_python(code).await?;
 
         if result.success {
             Ok(result
@@ -485,7 +457,7 @@ async fn simple_transpile(
         }
     } else if from_lang == "c" && to_lang == "rust" {
         // Нативная цепочка C -> Rust
-        let result = transpile_c_to_rust(app, code).await?;
+        let result = transpile_c_to_rust(code).await?;
 
         if result.success {
             Ok(result.output.unwrap_or_default())
@@ -863,6 +835,7 @@ pub fn run() {
             llm::llm_get_config,
             llm::llm_save_config,
             llm::llm_check_connection,
+            llm::llm_refine,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

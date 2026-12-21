@@ -75,6 +75,15 @@
                     </svg>
                     <span>Перевести</span>
                 </button>
+
+                <!-- Показывается только когда ИИ включён в настройках -->
+                <button class="jb-button jb-button-secondary ai-refine-btn" id="aiRefineBtn" title="Улучшить результат нейросетью" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+                        <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path>
+                    </svg>
+                    <span>Оптимизировать с ИИ</span>
+                </button>
             </div>
 
             <div class="toolbar-right">
@@ -168,6 +177,45 @@
                 </div>
             </div>
         </main>
+
+        <!-- Всплывающее окно цепочки рассуждений модели (ИИ-оптимизация) -->
+        <aside class="ai-reasoning" id="aiReasoningPanel" hidden>
+            <div class="ai-reasoning-header">
+                <span class="ai-reasoning-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18h6"></path>
+                        <path d="M10 22h4"></path>
+                        <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"></path>
+                    </svg>
+                    <span>Рассуждение модели</span>
+                </span>
+                <span class="ai-reasoning-status" id="aiReasoningStatus"></span>
+                <button class="ai-reasoning-btn" id="aiReasoningToggle" title="Свернуть / развернуть">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <button class="ai-reasoning-btn" id="aiReasoningClose" title="Скрыть окно">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="ai-reasoning-body" id="aiReasoningBody">
+                <pre class="ai-reasoning-text" id="aiReasoningText"></pre>
+            </div>
+        </aside>
+
+        <!-- Кнопка возврата скрытого окна рассуждений -->
+        <button class="ai-reasoning-reopen" id="aiReasoningReopen" title="Показать рассуждение модели" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"></path>
+            </svg>
+            <span>Рассуждение модели</span>
+        </button>
 
         <!-- Вертикальный разделитель для терминала -->
         <div id="terminal-resizer" class="terminal-resizer"></div>

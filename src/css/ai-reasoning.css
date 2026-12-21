@@ -1,0 +1,161 @@
+/* Кнопка «Оптимизировать с ИИ» и всплывающее окно цепочки рассуждений */
+
+/* --- Кнопка в тулбаре (видимость управляется из ai-refine.js) --- */
+
+.ai-refine-btn {
+    border: 1px solid var(--accent-primary-glass, rgba(124, 108, 240, 0.35));
+}
+
+/* --- Всплывающее окно chain-of-thought --- */
+
+.ai-reasoning {
+    position: fixed;
+    right: 24px;
+    bottom: 48px;
+    z-index: 60;
+    width: min(480px, 45vw);
+    max-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.ai-reasoning[hidden] {
+    display: none;
+}
+
+.ai-reasoning-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--glass-border-subtle);
+    flex-shrink: 0;
+}
+
+.ai-reasoning-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.ai-reasoning-title svg {
+    color: var(--accent-primary);
+}
+
+.ai-reasoning-status {
+    flex: 1;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-reasoning-status.ai-reasoning-error {
+    color: var(--error);
+}
+
+.ai-reasoning-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ai-reasoning-btn:hover {
+    background: var(--accent-primary-glass);
+    color: var(--text-primary);
+}
+
+/* Свёрнутое состояние: остаётся только заголовок */
+.ai-reasoning-collapsed .ai-reasoning-body {
+    display: none;
+}
+
+.ai-reasoning-collapsed #aiReasoningToggle svg {
+    transform: rotate(180deg);
+}
+
+.ai-reasoning-body {
+    overflow-y: auto;
+    padding: 10px 12px;
+}
+
+.ai-reasoning-text {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* --- Кнопка возврата скрытого окна --- */
+
+.ai-reasoning-reopen {
+    position: fixed;
+    right: 24px;
+    bottom: 48px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--glass-border-subtle);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ai-reasoning-reopen[hidden] {
+    display: none;
+}
+
+.ai-reasoning-reopen:hover {
+    border-color: var(--accent-primary-glass, rgba(124, 108, 240, 0.35));
+    background: var(--accent-primary-glass);
+}
+
+.ai-reasoning-reopen svg {
+    color: var(--accent-primary);
+}
+
+/* Адаптивность: на узких экранах окно во весь низ */
+@media (max-width: 768px) {
+    .ai-reasoning {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        bottom: 44px;
+    }
+
+    .ai-reasoning-reopen {
+        right: 12px;
+        bottom: 44px;
+    }
+}

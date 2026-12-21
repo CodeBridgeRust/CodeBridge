@@ -133,6 +133,8 @@ async function saveSettings(e) {
     try {
         const { invoke } = window.__TAURI__.core;
         await invoke('llm_save_config', { config: collectLlmConfig() });
+        // Даём знать модулю ИИ-оптимизации, чтобы обновить видимость кнопки
+        window.dispatchEvent(new CustomEvent('illegacy:llm-settings-changed'));
     } catch (error) {
         console.error('Ошибка сохранения настроек ИИ:', error);
         alert('Не удалось сохранить настройки ИИ: ' + error);
