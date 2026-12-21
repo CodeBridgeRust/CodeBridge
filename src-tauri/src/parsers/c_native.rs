@@ -81,17 +81,12 @@ impl CNativeParser {
         })
         .context("Фатальная ошибка парсера C")?;
 
-        let errors = result
-            .errors()
-            .iter()
-            .map(|e| e.message.clone())
-            .collect();
+        let errors = result.errors().iter().map(|e| e.message.clone()).collect();
 
         // Сериализация требует тот же буфер исходника, что и парсинг
         // (строковые поля материализуются по спанам).
-        let ast_json =
-            c_parser::serialize::ast_to_json(&result.ast, stripped.as_bytes())
-                .context("Сериализация AST в JSON")?;
+        let ast_json = c_parser::serialize::ast_to_json(&result.ast, stripped.as_bytes())
+            .context("Сериализация AST в JSON")?;
 
         Ok(CNativeParse {
             ast_json,
