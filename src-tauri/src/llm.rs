@@ -4,7 +4,6 @@
 /// провайдеры и любые кастомные (свой URL + API-ключ). Конфигурация хранится
 /// в JSON-файле в каталоге настроек приложения, поэтому бэкенд видит её при
 /// транспиляции без участия фронтенда.
-
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -129,8 +128,7 @@ pub fn llm_save_config(app: AppHandle, config: LlmConfig) -> Result<String, Stri
     let path = config_path(&app)?;
     let raw = serde_json::to_string_pretty(&config)
         .map_err(|e| format!("Ошибка сериализации конфига LLM: {e}"))?;
-    std::fs::write(&path, raw)
-        .map_err(|e| format!("Ошибка записи конфига LLM: {e}"))?;
+    std::fs::write(&path, raw).map_err(|e| format!("Ошибка записи конфига LLM: {e}"))?;
     info!("Конфигурация LLM сохранена: {:?}", path);
     Ok(path.to_string_lossy().to_string())
 }
@@ -232,8 +230,7 @@ fn build_request_body(
 
     if config.provider == "anthropic" {
         if let Some(budget) = anthropic_budget(&config.reasoning) {
-            body["thinking"] =
-                serde_json::json!({ "type": "enabled", "budget_tokens": budget });
+            body["thinking"] = serde_json::json!({ "type": "enabled", "budget_tokens": budget });
             // Anthropic требует max_tokens больше бюджета размышления
             body["max_tokens"] = serde_json::json!(budget.saturating_add(max_tokens));
         } else {
@@ -262,7 +259,10 @@ fn truncate(s: &str, max_chars: usize) -> String {
 /// в текст ответа и цепочку рассуждения
 fn parse_chat_response(text: &str, is_anthropic: bool) -> Result<ChatResult, String> {
     let json: serde_json::Value = serde_json::from_str(text).map_err(|e| {
-        format!("Некорректный ответ API: {e} (получено: {})", truncate(text, 200))
+        format!(
+            "Некорректный ответ API: {e} (получено: {})",
+            truncate(text, 200)
+        )
     })?;
 
     if let Some(err) = json.get("error") {
@@ -326,7 +326,10 @@ fn apply_sse_data(
     reasoning: &mut String,
 ) -> Result<Vec<(bool, String)>, String> {
     let json: serde_json::Value = serde_json::from_str(data).map_err(|e| {
-        format!("Некорректный SSE-фрагмент: {e} (получено: {})", truncate(data, 160))
+        format!(
+            "Некорректный SSE-фрагмент: {e} (получено: {})",
+            truncate(data, 160)
+        )
     })?;
 
     if let Some(err) = json.get("error") {
@@ -346,15 +349,15 @@ fn apply_sse_data(
             let delta = json.get("delta");
             match delta.and_then(|d| d.get("type")).and_then(|v| v.as_str()) {
                 Some("text_delta") => {
-                    if let Some(part) = delta.and_then(|d| d.get("text")).and_then(|v| v.as_str())
-                    {
+                    if let Some(part) = delta.and_then(|d| d.get("text")).and_then(|v| v.as_str()) {
                         content.push_str(part);
                         deltas.push((false, part.to_string()));
                     }
                 }
                 Some("thinking_delta") => {
-                    if let Some(part) =
-                        delta.and_then(|d| d.get("thinking")).and_then(|v| v.as_str())
+                    if let Some(part) = delta
+                        .and_then(|d| d.get("thinking"))
+                        .and_then(|v| v.as_str())
                     {
                         reasoning.push_str(part);
                         deltas.push((true, part.to_string()));
@@ -377,7 +380,10 @@ fn apply_sse_data(
                 }
             }
             for key in ["reasoning_content", "reasoning", "thinking"] {
-                if let Some(part) = delta.get(key).and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+                if let Some(part) = delta
+                    .get(key)
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
                 {
                     reasoning.push_str(part);
                     deltas.push((true, part.to_string()));
@@ -440,8 +446,7 @@ async fn chat_complete(
                 .header("x-api-key", config.api_key.trim())
                 .header("anthropic-version", "2023-06-01");
         } else if !config.api_key.trim().is_empty() {
-            request =
-                request.header("Authorization", format!("Bearer {}", config.api_key.trim()));
+            request = request.header("Authorization", format!("Bearer {}", config.api_key.trim()));
         }
 
         let mut response = request
@@ -498,8 +503,12 @@ async fn chat_complete(
                         if data.is_empty() || data == "[DONE]" {
                             continue;
                         }
-                        let deltas =
-                            apply_sse_data(data, is_anthropic, &mut result.content, &mut result.reasoning)?;
+                        let deltas = apply_sse_data(
+                            data,
+                            is_anthropic,
+                            &mut result.content,
+                            &mut result.reasoning,
+                        )?;
                         if let Some(cb) = on_reasoning {
                             for (is_reasoning, text) in deltas {
                                 if is_reasoning {
@@ -692,7 +701,8 @@ mod tests {
 
     #[test]
     fn parses_openai_reasoning_response() {
-        let body = r#"{"choices":[{"message":{"content":"print(1)","reasoning_content":"Думаем..."}}]}"#;
+        let body =
+            r#"{"choices":[{"message":{"content":"print(1)","reasoning_content":"Думаем..."}}]}"#;
         let result = parse_chat_response(body, false).unwrap();
         assert_eq!(result.content, "print(1)");
         assert_eq!(result.reasoning, "Думаем...");
@@ -777,4 +787,3 @@ mod tests {
         assert!(err.contains("overloaded"));
     }
 }
-
