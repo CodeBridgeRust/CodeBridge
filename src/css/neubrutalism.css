@@ -1,0 +1,453 @@
+/* Стиль «необрутализм» (https://neubrutalism.com/).
+   Включается атрибутом html[data-ui-style="neubrutalism"].
+   Подключается последним в main.css, поэтому переопределяет
+   и тёмную, и светлую темы: плотные поверхности, жирные границы
+   2px, жёсткие тени-смещения вместо стекла и размытий. */
+
+/* ------------------------------------------------------------------ */
+/* Переменные: тёмная вариация                                        */
+/* ------------------------------------------------------------------ */
+
+html[data-ui-style="neubrutalism"] {
+    /* Поверхности — сплошные, без прозрачности */
+    --bg-primary: #17171a;
+    --bg-secondary: #212127;
+    --bg-tertiary: #2b2b33;
+
+    /* «Стекло» превращается в сплошные поверхности */
+    --glass-bg: #212127;
+    --glass-bg-light: #2b2b33;
+    --glass-bg-heavy: #1a1a1f;
+    --glass-border: var(--neo-line);
+    --glass-border-subtle: var(--neo-line);
+    --glass-border-light: var(--neo-line);
+    --glass-border-strong: var(--neo-line);
+    --glass-highlight: transparent;
+    --glass-shadow: rgba(0, 0, 0, 0.35);
+
+    /* Контур и цвет жёстких теней */
+    --neo-line: #f0e9d6;
+
+    /* Текст */
+    --text-primary: #f6f1e1;
+    --text-secondary: #b6af9c;
+    --text-tertiary: #8c8574;
+    --text-disabled: #5d584c;
+
+    /* Акценты — кислотные */
+    --accent-primary: #ffd23f;
+    --accent-primary-hover: #ffdf6e;
+    --accent-primary-glass: rgba(255, 210, 63, 0.18);
+    --accent-focus: rgba(255, 210, 63, 0.55);
+
+    /* Семантические */
+    --success: #4ade5b;
+    --success-bg: rgba(74, 222, 91, 0.16);
+    --warning: #ffc933;
+    --warning-bg: rgba(255, 201, 51, 0.16);
+    --error: #ff5c4d;
+    --error-bg: rgba(255, 92, 77, 0.16);
+    --info: #6ea8ff;
+    --info-bg: rgba(110, 168, 255, 0.16);
+
+    /* Границы */
+    --border-default: var(--neo-line);
+    --border-subtle: var(--neo-line);
+    --border-strong: var(--neo-line);
+
+    /* Скроллбары */
+    --scrollbar-track: #1a1a1f;
+    --scrollbar-thumb: #4a4a55;
+    --scrollbar-thumb-hover: #6b6b7a;
+
+    /* Тени — жёсткие смещения без размытия */
+    --shadow-xs: 2px 2px 0 var(--neo-line);
+    --shadow-sm: 3px 3px 0 var(--neo-line);
+    --shadow-md: 4px 4px 0 var(--neo-line);
+    --shadow-lg: 6px 6px 0 var(--neo-line);
+    --shadow-xl: 8px 8px 0 var(--neo-line);
+    --shadow-focus: 0 0 0 3px var(--accent-focus);
+    --shadow-neuro: none;
+    --shadow-neuro-inset: none;
+
+    /* Редактор */
+    --editor-bg: #1a1a1f;
+    --editor-gutter-bg: #212127;
+    --editor-line-number: #5d584c;
+    --editor-selection: rgba(255, 210, 63, 0.3);
+    --editor-caret: #f6f1e1;
+    --editor-placeholder: #5d584c;
+
+    /* Типографика — жирнее и плотнее */
+    --font-weight-medium: 600;
+    --font-weight-semibold: 700;
+    --font-weight-bold: 800;
+
+    /* Радиусы — минимальные скругления */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 10px;
+    --radius-2xl: 12px;
+
+    /* Переходы — резкие, без пружин */
+    --transition-fast: 100ms ease-out;
+    --transition-normal: 150ms ease-out;
+    --transition-slow: 200ms ease-out;
+    --transition-spring: 200ms ease-out;
+
+    /* Размытия отключены */
+    --blur-sm: 0px;
+    --blur-md: 0px;
+    --blur-lg: 0px;
+    --blur-xl: 0px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Переменные: светлая вариация (бумага + чёрный контур)              */
+/* ------------------------------------------------------------------ */
+
+html[data-bs-theme="light"][data-ui-style="neubrutalism"],
+:root[data-bs-theme="light"][data-ui-style="neubrutalism"] {
+    --bg-primary: #f3ecdb;
+    --bg-secondary: #fffcf1;
+    --bg-tertiary: #e7dfc9;
+
+    --glass-bg: #fffcf1;
+    --glass-bg-light: #f3ecdb;
+    --glass-bg-heavy: #efe7d1;
+    --glass-shadow: rgba(25, 25, 25, 0.2);
+
+    --neo-line: #191919;
+
+    --text-primary: #191919;
+    --text-secondary: #57534a;
+    --text-tertiary: #7b7668;
+    --text-disabled: #b3ac99;
+
+    --accent-primary: #ffd23f;
+    --accent-primary-hover: #ffdf6e;
+    --accent-primary-glass: rgba(255, 210, 63, 0.35);
+    --accent-focus: rgba(255, 210, 63, 0.6);
+
+    --success: #1fa34a;
+    --success-bg: rgba(31, 163, 74, 0.14);
+    --warning: #c77d00;
+    --warning-bg: rgba(199, 125, 0, 0.14);
+    --error: #d43a2a;
+    --error-bg: rgba(212, 58, 42, 0.14);
+    --info: #2456d6;
+    --info-bg: rgba(36, 86, 214, 0.14);
+
+    --scrollbar-track: #efe7d1;
+    --scrollbar-thumb: #191919;
+    --scrollbar-thumb-hover: #000000;
+
+    --editor-bg: #fffcf1;
+    --editor-gutter-bg: #f3ecdb;
+    --editor-line-number: #b3ac99;
+    --editor-selection: rgba(255, 210, 63, 0.5);
+    --editor-caret: #191919;
+    --editor-placeholder: #b3ac99;
+}
+
+/* ------------------------------------------------------------------ */
+/* Компоненты                                                         */
+/* ------------------------------------------------------------------ */
+
+/* Кнопки: жирная рамка, жёсткая тень, «нажатие» при hover/active */
+html[data-ui-style="neubrutalism"] .jb-button {
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: 3px 3px 0 var(--neo-line);
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button:hover:not(:disabled):not(.loading) {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button:focus-visible {
+    box-shadow:
+        3px 3px 0 var(--neo-line),
+        var(--shadow-focus);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button-primary {
+    background: var(--accent-primary);
+    color: #191919;
+    border-color: var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button-primary:hover {
+    background: var(--accent-primary-hover);
+    color: #191919;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button-secondary {
+    background: var(--bg-secondary);
+    border-color: var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* Третичные и иконочные кнопки — плоские, рамка появляется на hover */
+html[data-ui-style="neubrutalism"] .jb-button-tertiary,
+html[data-ui-style="neubrutalism"] .jb-button-icon {
+    border: 2px solid transparent;
+    box-shadow: none;
+}
+
+html[data-ui-style="neubrutalism"] .jb-button-tertiary:hover,
+html[data-ui-style="neubrutalism"] .jb-button-icon:hover {
+    border-color: var(--neo-line);
+    background: var(--glass-bg-light);
+    transform: none;
+    box-shadow: 2px 2px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-button:disabled {
+    box-shadow: none;
+}
+
+/* Селекты */
+html[data-ui-style="neubrutalism"] .jb-select {
+    background-color: var(--bg-secondary);
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: 2px 2px 0 var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="neubrutalism"] .jb-select:hover {
+    box-shadow: 3px 3px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-select:focus {
+    border-color: var(--neo-line);
+    box-shadow:
+        3px 3px 0 var(--neo-line),
+        var(--shadow-focus);
+}
+
+/* Панели, тулбар, статусбар, терминал — контур 2px */
+html[data-ui-style="neubrutalism"] .editor-panel {
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-lg);
+    box-shadow: 4px 4px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .editor-panel:hover {
+    box-shadow: 4px 4px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .editor-panel-header {
+    border-bottom: 2px solid var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .main-toolbar {
+    border-bottom: 2px solid var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="neubrutalism"] .toolbar-brand {
+    border-right: 2px solid var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .divider {
+    width: 2px;
+    background: var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .status-bar {
+    border-top: 2px solid var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="neubrutalism"] .terminal-panel {
+    border-top: 2px solid var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .terminal-resizer {
+    border-top: 1px solid var(--neo-line);
+    border-bottom: 1px solid var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .zoom-indicator {
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Оверлеи модальных окон — без размытия */
+html[data-ui-style="neubrutalism"] .settings-modal-overlay,
+html[data-ui-style="neubrutalism"] .progress-modal-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+/* Модальные окна — жёсткая рамка и тень, без бликов */
+html[data-ui-style="neubrutalism"] .settings-modal,
+html[data-ui-style="neubrutalism"] .progress-modal {
+    background: var(--bg-secondary);
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-lg);
+    box-shadow: 8px 8px 0 var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="neubrutalism"] .settings-modal::before,
+html[data-ui-style="neubrutalism"] .settings-modal::after {
+    box-shadow: none;
+    opacity: 0;
+}
+
+html[data-ui-style="neubrutalism"] .settings-header,
+html[data-ui-style="neubrutalism"] .progress-header,
+html[data-ui-style="neubrutalism"] .settings-footer {
+    border-bottom: 2px solid var(--neo-line);
+    border-top: none;
+    background: transparent;
+}
+
+html[data-ui-style="neubrutalism"] .settings-footer {
+    border-top: 2px solid var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .settings-header::after {
+    opacity: 0;
+}
+
+/* Табы настроек: активный — жёлтая плашка */
+html[data-ui-style="neubrutalism"] .settings-tab {
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+html[data-ui-style="neubrutalism"] .settings-tab:hover {
+    background: var(--glass-bg-light);
+    border-color: var(--neo-line);
+    box-shadow: 2px 2px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .settings-tab.active {
+    background: var(--accent-primary);
+    color: #191919;
+    border-color: var(--neo-line);
+    box-shadow: 3px 3px 0 var(--neo-line);
+}
+
+/* Заголовки — сплошной текст вместо градиента, жирная линия снизу */
+html[data-ui-style="neubrutalism"] .section-title {
+    border-bottom: 2px solid var(--neo-line);
+    font-weight: var(--font-weight-bold);
+    background: none;
+    -webkit-text-fill-color: var(--text-primary);
+    color: var(--text-primary);
+}
+
+html[data-ui-style="neubrutalism"] .setting-item {
+    border-bottom: 2px solid var(--neo-line);
+}
+
+/* Карточки и подсекции */
+html[data-ui-style="neubrutalism"] .settings-subsection,
+html[data-ui-style="neubrutalism"] .translator-item,
+html[data-ui-style="neubrutalism"] .service-status-item,
+html[data-ui-style="neubrutalism"] .refresh-dependencies-item,
+html[data-ui-style="neubrutalism"] .about-header,
+html[data-ui-style="neubrutalism"] .about-source,
+html[data-ui-style="neubrutalism"] .about-content {
+    background: var(--bg-secondary);
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-md);
+    box-shadow: 3px 3px 0 var(--neo-line);
+}
+
+/* Бейджи — плашки с контуром */
+html[data-ui-style="neubrutalism"] .badge {
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+html[data-ui-style="neubrutalism"] .badge-secondary,
+html[data-ui-style="neubrutalism"] .badge-success,
+html[data-ui-style="neubrutalism"] .badge-warning,
+html[data-ui-style="neubrutalism"] .badge-error {
+    border: 2px solid var(--neo-line);
+    box-shadow: 2px 2px 0 var(--neo-line);
+}
+
+/* Переключатель — плоский трек с контуром */
+html[data-ui-style="neubrutalism"] .switch-track {
+    background: var(--bg-tertiary);
+    border: 2px solid var(--neo-line);
+    box-shadow: 2px 2px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .switch-thumb {
+    background: var(--neo-line);
+    box-shadow: none;
+}
+
+html[data-ui-style="neubrutalism"] .jb-switch:has(input:checked) .switch-track {
+    background: var(--accent-primary);
+    border-color: var(--neo-line);
+    box-shadow: 2px 2px 0 var(--neo-line);
+}
+
+html[data-ui-style="neubrutalism"] .jb-switch:has(input:checked) .switch-thumb {
+    background: #191919;
+    box-shadow: none;
+}
+
+html[data-ui-style="neubrutalism"] .jb-switch:hover input:not(:disabled) + .switch-track {
+    border-color: var(--neo-line);
+    box-shadow: 3px 3px 0 var(--neo-line);
+}
+
+/* Панель ИИ-рассуждений */
+html[data-ui-style="neubrutalism"] .ai-reasoning,
+html[data-ui-style="neubrutalism"] .ai-reasoning-reopen {
+    background: var(--bg-secondary);
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-md);
+    box-shadow: 4px 4px 0 var(--neo-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="neubrutalism"] .ai-reasoning-header {
+    border-bottom: 2px solid var(--neo-line);
+}
+
+/* Полоса прогресса */
+html[data-ui-style="neubrutalism"] .progress-bar-container {
+    border: 2px solid var(--neo-line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-tertiary);
+}

@@ -1,6 +1,7 @@
 // Модуль модального окна настроек
 
 const THEME_KEY = 'illegacy-theme';
+const UI_STYLE_KEY = 'illegacy-ui-style';
 const COMPACT_MODE_KEY = 'illegacy-compact-mode';
 const FONT_SIZE_KEY = 'illegacy-font-size';
 const TAB_SIZE_KEY = 'illegacy-tab-size';
@@ -109,6 +110,12 @@ async function saveSettings(e) {
         localStorage.setItem(THEME_KEY, themeSelect.value);
     }
 
+    // Сохраняем стиль интерфейса (уже применён)
+    const uiStyleSelect = document.getElementById('ui-style-select');
+    if (uiStyleSelect) {
+        localStorage.setItem(UI_STYLE_KEY, uiStyleSelect.value);
+    }
+
     // Сохраняем компактный режим в localStorage (уже применён)
     const compactModeToggle = document.getElementById('compact-mode');
     if (compactModeToggle) {
@@ -148,6 +155,7 @@ async function resetSettings(e) {
     
     if (confirm('Вы уверены, что хотите сбросить все настройки?')) {
         localStorage.removeItem(THEME_KEY);
+        localStorage.removeItem(UI_STYLE_KEY);
         localStorage.removeItem(COMPACT_MODE_KEY);
         localStorage.removeItem(FONT_SIZE_KEY);
         localStorage.removeItem(TAB_SIZE_KEY);
@@ -176,6 +184,19 @@ function initSettingsValues() {
         // Добавляем live-применение темы при изменении
         themeSelect.addEventListener('change', function(e) {
             applyTheme(e.target.value);
+        });
+    }
+
+    // Стиль интерфейса (глассморфизм / необрутализм)
+    const uiStyleSelect = document.getElementById('ui-style-select');
+    if (uiStyleSelect) {
+        const savedUiStyle = localStorage.getItem(UI_STYLE_KEY) || 'glass';
+        uiStyleSelect.value = savedUiStyle;
+        // Применяем стиль сразу при инициализации
+        applyUiStyle(savedUiStyle);
+        // Добавляем live-применение стиля при изменении
+        uiStyleSelect.addEventListener('change', function(e) {
+            applyUiStyle(e.target.value);
         });
     }
 
@@ -219,6 +240,16 @@ function applyTheme(theme) {
         html.setAttribute('data-bs-theme', prefersDark ? 'dark' : 'light');
     } else {
         html.setAttribute('data-bs-theme', theme);
+    }
+}
+
+function applyUiStyle(style) {
+    const html = document.documentElement;
+
+    if (style === 'neubrutalism') {
+        html.setAttribute('data-ui-style', 'neubrutalism');
+    } else {
+        html.removeAttribute('data-ui-style');
     }
 }
 
