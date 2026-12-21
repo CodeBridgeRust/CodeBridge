@@ -15,8 +15,6 @@ static DOCKER_DIR_CACHE: OnceLock<PathBuf> = OnceLock::new();
 /// Статус всех Docker сервисов
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct DockerServicesStatus {
-    pub c_parser: bool,
-    pub f2c_service: bool,
     pub python_service: bool,
     pub c_service: bool,
 }
@@ -60,16 +58,6 @@ fn check_service_health(url: &str, service_name: &str) -> bool {
     }
 }
 
-/// Проверка статуса C parser сервиса
-fn check_c_parser_status() -> bool {
-    check_service_health("http://localhost:5000/health", "c-parser")
-}
-
-/// Проверка статуса f2c сервиса
-fn check_f2c_service_status() -> bool {
-    check_service_health("http://localhost:5001/health", "f2c-service")
-}
-
 /// Проверка статуса Python сервиса
 fn check_python_service_status() -> bool {
     check_service_health("http://localhost:5002/health", "python-service")
@@ -85,19 +73,15 @@ fn check_c_service_status() -> bool {
 pub fn check_docker_services_status() -> Result<DockerServicesStatus, String> {
     info!("Проверка статусов Docker сервисов");
 
-    let c_parser = check_c_parser_status();
-    let f2c_service = check_f2c_service_status();
     let python_service = check_python_service_status();
     let c_service = check_c_service_status();
 
     info!(
-        "Статусы сервисов - C Parser: {}, F2C: {}, Python: {}, C Service: {}",
-        c_parser, f2c_service, python_service, c_service
+        "Статусы сервисов - Python: {}, C Service: {}",
+        python_service, c_service
     );
 
     Ok(DockerServicesStatus {
-        c_parser,
-        f2c_service,
         python_service,
         c_service,
     })
@@ -378,10 +362,6 @@ fn parse_progress_from_line(line: &str) -> (f64, String) {
         return (0.3, "Удаление образов...".to_string());
     } else if clean_line.contains("=== Шаг 3: Сборка новых образов ===") {
         return (0.5, "Сборка новых образов...".to_string());
-    } else if clean_line.contains("Сборка c-parser") {
-        return (0.55, "Сборка c-parser...".to_string());
-    } else if clean_line.contains("Сборка f2c-service") {
-        return (0.65, "Сборка f2c-service...".to_string());
     } else if clean_line.contains("Сборка python-service") {
         return (0.75, "Сборка python-service...".to_string());
     } else if clean_line.contains("Сборка c-service") {
@@ -395,8 +375,7 @@ fn parse_progress_from_line(line: &str) -> (f64, String) {
         return (0.2, "Остановка контейнеров...".to_string());
     } else if clean_line.contains("Образ удалён") || clean_line.contains("[OK] Образ удалён") {
         return (0.4, "Удаление образов...".to_string());
-    } else if clean_line.contains("Запуск C парсера") || clean_line.contains("Запуск f2c сервиса") ||
-              clean_line.contains("Запуск Python сервиса") || clean_line.contains("Запуск C service") {
+    } else if clean_line.contains("Запуск Python сервиса") || clean_line.contains("Запуск C service") {
         return (0.95, "Запуск сервисов...".to_string());
     }
 

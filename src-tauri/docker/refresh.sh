@@ -48,15 +48,11 @@ remove_image() {
 }
 
 echo "=== Шаг 1: Остановка и удаление контейнеров ==="
-cleanup_container "c-parser-service"
-cleanup_container "f2c-service"
 cleanup_container "python-service"
 cleanup_container "c-service"
 echo ""
 
 echo "=== Шаг 2: Удаление старых образов ==="
-remove_image "c-parser:latest"
-remove_image "f2c-service:latest"
 remove_image "python-service:latest"
 remove_image "c-service:latest"
 echo ""
@@ -72,4 +68,4 @@ echo ""
 echo -e "${GREEN}=== Перезагрузка завершена! ===${NC}"
 echo ""
 echo "Проверка статуса сервисов:"
-docker ps --filter "name=c-parser-service" --filter "name=f2c-service" --filter "name=python-service" --filter "name=c-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker ps --filter "name=python-service" --filter "name=c-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"

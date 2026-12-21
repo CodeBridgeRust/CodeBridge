@@ -21,7 +21,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/go.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/fortran.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cobol.min.js"></script>
     
     <script type="module" src="/js/main.js" defer></script>
@@ -105,7 +104,6 @@
                             <span class="language-selector-label">Язык:</span>
                             <select id="input-lang-select" class="jb-select">
                                 <option value="c">C</option>
-                                <option value="fortran">Fortran</option>
                                 <option value="php">PHP</option>
                                 <option value="cobol">COBOL</option>
                             </select>
@@ -457,35 +455,7 @@
                         <!-- Статусы сервисов -->
                         <div class="settings-subsection">
                             <h3 class="subsection-title">Сервисы</h3>
-                            <p class="subsection-description">Статус подключения к Docker сервисам</p>
-
-                            <div class="service-status-item">
-                                <div class="service-status-info">
-                                    <span class="service-name">
-                                        <span class="service-badge">C</span>
-                                        <span class="service-label">Parser Service</span>
-                                    </span>
-                                    <p class="service-description">Парсинг C кода в AST</p>
-                                </div>
-                                <div class="service-status-indicator">
-                                    <span class="status-dot" id="c-parser-dot"></span>
-                                    <span class="status-label" id="c-parser-label">Проверка...</span>
-                                </div>
-                            </div>
-
-                            <div class="service-status-item">
-                                <div class="service-status-info">
-                                    <span class="service-name">
-                                        <span class="service-badge">F2C</span>
-                                        <span class="service-label">Fortran to C Service</span>
-                                    </span>
-                                    <p class="service-description">Конвертация Fortran в C</p>
-                                </div>
-                                <div class="service-status-indicator">
-                                    <span class="status-dot" id="f2c-service-dot"></span>
-                                    <span class="status-label" id="f2c-service-label">Проверка...</span>
-                                </div>
-                            </div>
+                            <p class="subsection-description">Статус сервисов запуска кода</p>
 
                             <div class="service-status-item">
                                 <div class="service-status-info">

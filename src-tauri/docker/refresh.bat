@@ -5,15 +5,11 @@ echo === Перезагрузка всех Docker сервисов ===
 echo.
 
 echo === Шаг 1: Остановка и удаление контейнеров ===
-call :cleanup_container "c-parser-service"
-call :cleanup_container "f2c-service"
 call :cleanup_container "python-service"
 call :cleanup_container "c-service"
 echo.
 
 echo === Шаг 2: Удаление старых образов ===
-call :remove_image "c-parser:latest"
-call :remove_image "f2c-service:latest"
 call :remove_image "python-service:latest"
 call :remove_image "c-service:latest"
 echo.
@@ -33,7 +29,7 @@ echo.
 echo === Перезагрузка завершена! ===
 echo.
 echo Проверка статуса сервисов:
-docker ps --filter "name=c-parser-service" --filter "name=f2c-service" --filter "name=python-service" --filter "name=c-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker ps --filter "name=python-service" --filter "name=c-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 exit /b 0
 

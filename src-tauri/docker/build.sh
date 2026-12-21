@@ -2,19 +2,7 @@
 
 set -e
 
-echo "Сборка Docker образов для парсеров..."
-
-# Сборка C парсера
-echo "Сборка c-parser..."
-cd c-parser
-docker build -t c-parser:latest .
-cd ..
-
-# Сборка f2c сервиса
-echo "Сборка f2c-service..."
-cd f2c-service
-docker build -t f2c-service:latest .
-cd ..
+echo "Сборка Docker образов для запуска кода..."
 
 # Сборка Python сервиса
 echo "Сборка python-service..."
@@ -29,4 +17,4 @@ docker build -t c-service:latest .
 cd ..
 
 echo "Готово! Образы собраны:"
-docker images | grep -E "c-parser|f2c-service|python-service|c-service"
+docker images | grep -E "python-service|c-service"

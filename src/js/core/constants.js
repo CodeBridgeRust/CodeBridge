@@ -2,7 +2,6 @@
 export const languageMap = {
     // Входные языки
     'c': 'c',
-    'fortran': 'fortran',
     'php': 'php',
     'cobol': 'cobol',
     // Выходные языки

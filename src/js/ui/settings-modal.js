@@ -270,13 +270,9 @@ async function checkDockerStatusInModal() {
         // Используем новую команду для проверки всех сервисов
         const servicesStatus = await invoke('check_docker_services_status');
 
-        const allReady = servicesStatus.c_parser && 
-                         servicesStatus.f2c_service && 
-                         servicesStatus.python_service && 
+        const allReady = servicesStatus.python_service && 
                          servicesStatus.c_service;
-        const partialReady = servicesStatus.c_parser || 
-                             servicesStatus.f2c_service || 
-                             servicesStatus.python_service || 
+        const partialReady = servicesStatus.python_service || 
                              servicesStatus.c_service;
 
         if (allReady) {
@@ -313,20 +309,6 @@ async function checkAllServicesStatusInModal() {
 
 // Обновление UI индикаторов сервисов
 function updateServiceStatusUI(status) {
-    // C Parser Service
-    const cParserDot = document.getElementById('c-parser-dot');
-    const cParserLabel = document.getElementById('c-parser-label');
-    if (cParserDot && cParserLabel) {
-        updateServiceIndicator(cParserDot, cParserLabel, status.c_parser);
-    }
-
-    // F2C Service
-    const f2cDot = document.getElementById('f2c-service-dot');
-    const f2cLabel = document.getElementById('f2c-service-label');
-    if (f2cDot && f2cLabel) {
-        updateServiceIndicator(f2cDot, f2cLabel, status.f2c_service);
-    }
-
     // Python Service
     const pythonDot = document.getElementById('python-service-dot');
     const pythonLabel = document.getElementById('python-service-label');

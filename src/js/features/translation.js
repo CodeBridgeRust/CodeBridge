@@ -157,13 +157,11 @@ export async function translateCode() {
         await translateCToPython(code);
     } else if (inputLang === 'c' && outputLang === 'rust') {
         await translateCToRust(code);
-    } else if (inputLang === 'fortran' && outputLang === 'python') {
-        await translateFortranToPython(code);
     } else {
-        const errorMsg = `// Транспиляция из ${inputLang} в ${outputLang} пока не поддерживается\n// Доступно: C -> Python, C -> Rust, Fortran -> Python`;
+        const errorMsg = `// Транспиляция из ${inputLang} в ${outputLang} пока не поддерживается\n// Доступно: C -> Python, C -> Rust`;
         elements.outputCode.value = errorMsg;
         updateSyntaxHighlighting();
-        alert(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, C -> Rust, Fortran -> Python`);
+        alert(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, C -> Rust`);
         return;
     }
 }
@@ -205,15 +203,6 @@ async function translateCToRust(code) {
     }
 
     await performTranslation(code, 'transpile_c_to_rust');
-}
-
-async function translateFortranToPython(code) {
-    console.log('Запуск транспиляции Fortran -> Python (через C)');
-    console.log('Исходный код Fortran:');
-    console.log(code);
-
-    // Для Fortran не удаляем комментарии - f2c сервис сам обработает
-    await performTranslation(code, 'transpile_fortran_to_python');
 }
 
 async function performTranslation(code, command) {
@@ -316,7 +305,7 @@ function addDebugButton() {
     container.appendChild(debugBtn);
 }
 
-// проверка статуса Docker и f2c сервисов
+// проверка статуса Docker-сервисов запуска кода
 export async function checkDockerStatus() {
     try {
         const { invoke } = window.__TAURI__.core;
@@ -326,18 +315,8 @@ export async function checkDockerStatus() {
         console.log('Статус сервисов:', servicesStatus);
 
         // Проверяем каждый сервис
-        const cParserReady = servicesStatus.c_parser;
-        const f2cReady = servicesStatus.f2c_service;
         const pythonReady = servicesStatus.python_service;
         const cServiceReady = servicesStatus.c_service;
-
-        if (!cParserReady) {
-            console.warn('C parser сервис не запущен. Транспиляция C может не работать.');
-        }
-
-        if (!f2cReady) {
-            console.warn('f2c сервис не запущен. Транспиляция Fortran может не работать.');
-        }
 
         if (!pythonReady) {
             console.warn('Python сервис не запущен. Выполнение Python кода может не работать.');
@@ -348,11 +327,9 @@ export async function checkDockerStatus() {
         }
 
         // Обновляем статус-бар
-        updateDockerStatus(cParserReady, f2cReady, pythonReady, cServiceReady);
+        updateDockerStatus(pythonReady, cServiceReady);
 
         return {
-            c_parser: cParserReady,
-            f2c_service: f2cReady,
             python_service: pythonReady,
             c_service: cServiceReady
         };
@@ -360,11 +337,9 @@ export async function checkDockerStatus() {
         console.error('Ошибка при проверке сервисов:', error);
 
         // Обновляем статус-бар с ошибкой
-        updateDockerStatus(false, false, false, false);
+        updateDockerStatus(false, false);
 
         return {
-            c_parser: false,
-            f2c_service: false,
             python_service: false,
             c_service: false,
             error: error.toString()
@@ -372,11 +347,11 @@ export async function checkDockerStatus() {
     }
 }
 
-function updateDockerStatus(cParserReady, f2cReady, pythonReady, cServiceReady) {
+function updateDockerStatus(pythonReady, cServiceReady) {
     if (!elements.statusDocker) return;
 
-    const allReady = cParserReady && f2cReady && pythonReady && cServiceReady;
-    const partialReady = cParserReady || f2cReady || pythonReady || cServiceReady;
+    const allReady = pythonReady && cServiceReady;
+    const partialReady = pythonReady || cServiceReady;
 
     if (allReady) {
         elements.statusDocker.innerHTML = 'Docker: <span style="color: var(--success)">Готов</span>';
