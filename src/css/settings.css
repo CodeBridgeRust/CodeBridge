@@ -34,8 +34,10 @@
     max-height: 85vh;
     /* Эффект матового стекла с использованием темизированных переменных */
     background: var(--glass-bg);
-    backdrop-filter: blur(40px) saturate(160%);
-    -webkit-backdrop-filter: blur(40px) saturate(160%);
+    /* Фон за окном уже размыт оверлеем — второй полный blur по площади окна
+       не нужен, оставляем только насыщение */
+    backdrop-filter: saturate(160%);
+    -webkit-backdrop-filter: saturate(160%);
     border: 1px solid var(--glass-border);
     border-top: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.15));
     border-left: 1px solid var(--glass-border-light, rgba(255, 255, 255, 0.12));
@@ -96,8 +98,6 @@
     padding: var(--spacing-xl) var(--spacing-2xl);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     flex-shrink: 0;
     position: relative;
 }
@@ -139,8 +139,6 @@
     padding: var(--spacing-lg) var(--spacing-2xl) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     background: rgba(255, 255, 255, 0.02);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     flex-shrink: 0;
 }
 
@@ -157,11 +155,12 @@
     border: 1px solid transparent;
     border-radius: var(--radius-lg);
     cursor: pointer;
-    transition: all var(--transition-normal);
+    transition:
+        color var(--transition-normal),
+        background-color var(--transition-normal),
+        border-color var(--transition-normal),
+        box-shadow var(--transition-normal);
     letter-spacing: -0.01em;
-    /* Glass эффект для табов */
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
 }
 
 .settings-tab:hover {
@@ -256,7 +255,11 @@
     padding: var(--spacing-lg) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     gap: var(--spacing-xl);
-    transition: all var(--transition-fast);
+    /* padding/margin при hover намеренно вне transition:
+       анимация layout-свойств дорогая внутри модалки */
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
 
 .setting-item:last-child {
@@ -310,6 +313,13 @@
     min-width: 140px;
 }
 
+/* Селекты внутри модалки лежат на равномерном стекле —
+   дополнительный слой размытия не нужен */
+.settings-modal .jb-select {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
 /* Заблокированные элементы */
 .setting-item.disabled {
     opacity: 0.5;
@@ -332,8 +342,6 @@
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-secondary);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 1px 2px rgba(0, 0, 0, 0.15);
@@ -343,8 +351,6 @@
     background: rgba(48, 209, 88, 0.2);
     color: #30d158;
     border: 1px solid rgba(48, 209, 88, 0.3);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.15),
         0 0 8px rgba(48, 209, 88, 0.2);
@@ -354,8 +360,6 @@
     background: rgba(255, 214, 10, 0.15);
     color: #ffd60a;
     border: 1px solid rgba(255, 214, 10, 0.25);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.15),
         0 0 8px rgba(255, 214, 10, 0.15);
@@ -365,8 +369,6 @@
     background: rgba(255, 69, 58, 0.15);
     color: #ff453a;
     border: 1px solid rgba(255, 69, 58, 0.25);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     box-shadow:
         0 0 8px rgba(255, 69, 58, 0.15);
 }
@@ -395,12 +397,13 @@
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: var(--radius-full);
-    transition: all var(--transition-normal);
+    transition:
+        background-color var(--transition-normal),
+        border-color var(--transition-normal),
+        box-shadow var(--transition-normal);
     box-shadow:
         inset 0 2px 4px rgba(0, 0, 0, 0.3),
         0 1px 2px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
 }
 
 .switch-thumb {
@@ -460,8 +463,6 @@
     padding: var(--spacing-lg) var(--spacing-2xl);
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     flex-shrink: 0;
     gap: var(--spacing-md);
     position: relative;
@@ -504,8 +505,6 @@
     background: rgba(255, 255, 255, 0.15);
     border-radius: var(--radius-full);
     border: 1px solid transparent;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     transition: background var(--transition-fast);
 }
 
@@ -558,7 +557,9 @@
     border-radius: var(--radius-lg);
     margin-bottom: var(--spacing-md);
     gap: var(--spacing-md);
-    transition: all var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
 
 .translator-item:last-child {
@@ -651,7 +652,9 @@
     border-radius: var(--radius-lg);
     margin-bottom: var(--spacing-sm);
     gap: var(--spacing-md);
-    transition: all var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
 
 .service-status-item:last-child {
@@ -715,7 +718,9 @@
     height: 10px;
     border-radius: 50%;
     background: var(--text-tertiary);
-    transition: all var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .status-dot.ready {
@@ -877,7 +882,9 @@ html[data-bs-theme="light"] .translator-item:hover,
     background: var(--glass-bg-light);
     border: 1px solid var(--glass-border-subtle);
     border-radius: var(--radius-lg);
-    transition: all var(--transition-fast);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
 
 .shortcut-item:hover {
@@ -1044,8 +1051,10 @@ html[data-bs-theme="light"] .shortcut-keys kbd,
     max-width: 600px;
     max-height: 80vh;
     background: var(--glass-bg);
-    backdrop-filter: blur(40px) saturate(160%);
-    -webkit-backdrop-filter: blur(40px) saturate(160%);
+    /* Фон за окном уже размыт оверлеем — второй полный blur по площади окна
+       не нужен, оставляем только насыщение */
+    backdrop-filter: saturate(160%);
+    -webkit-backdrop-filter: saturate(160%);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-2xl);
     box-shadow:
@@ -1069,8 +1078,6 @@ html[data-bs-theme="light"] .shortcut-keys kbd,
     padding: var(--spacing-xl) var(--spacing-2xl);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
 }
 
 .progress-title {
@@ -1237,9 +1244,10 @@ html[data-bs-theme="light"] .progress-log,
     background-color: var(--glass-bg);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-sm);
-    transition: all var(--transition-fast);
-    backdrop-filter: blur(var(--blur-sm));
-    -webkit-backdrop-filter: blur(var(--blur-sm));
+    transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .llm-input::placeholder {

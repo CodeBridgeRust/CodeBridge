@@ -13,10 +13,10 @@ function openSettings() {
     modalOverlay.classList.add('active');
     document.body.style.overflow = 'hidden';
 
-    // Проверяем статус Docker при открытии
+    // Проверяем статус Docker при открытии.
+    // checkDockerStatusInModal уже обновляет и бейдж, и индикаторы
+    // обоих сервисов — второй одинаковый запрос не нужен.
     checkDockerStatusInModal();
-    // Проверяем статус всех сервисов при открытии
-    checkAllServicesStatusInModal();
 }
 
 function closeSettings() {
