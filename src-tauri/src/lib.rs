@@ -114,6 +114,10 @@ async fn save_file_with_filter(
     // Используем асинхронный диалог
     let file_path = save_file_async(app, filters, &lang).await?;
 
+    // Языковое расширение подставляется принудительно: `main` -> `main.c`,
+    // `notes.txt` -> `notes.py`, даже если пользователь ввёл имя без расширения
+    let file_path = with_language_extension(&file_path, &lang);
+
     // Сохраняем содержимое в файл
     match write_file_content(&file_path, &content) {
         Ok(_) => {
@@ -515,6 +519,10 @@ fn get_filters_for_language(language: &str) -> Vec<FileFilter> {
             name: "Python Files".to_string(),
             extensions: vec!["py".to_string()],
         }],
+        "rust" => vec![FileFilter {
+            name: "Rust Files".to_string(),
+            extensions: vec!["rs".to_string()],
+        }],
         "java" => vec![FileFilter {
             name: "Java Files".to_string(),
             extensions: vec!["java".to_string()],
@@ -528,6 +536,41 @@ fn get_filters_for_language(language: &str) -> Vec<FileFilter> {
             extensions: vec!["*".to_string()],
         }],
     }
+}
+
+/// Основное расширение файла для языка (первый фильтр), если оно определено.
+fn get_primary_extension(language: &str) -> Option<String> {
+    get_filters_for_language(language)
+        .first()
+        .and_then(|filter| filter.extensions.first())
+        .filter(|ext| ext.as_str() != "*")
+        .cloned()
+}
+
+/// Подставляет языковое расширение в путь: `main` -> `main.c`,
+/// `main.txt` -> `main.py`, для неизвестного языка путь не меняется.
+fn with_language_extension(path: &str, language: &str) -> String {
+    let ext = match get_primary_extension(language) {
+        Some(ext) => ext,
+        None => return path.to_string(),
+    };
+
+    let candidate = std::path::Path::new(path);
+    let file_name = candidate
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| format!("output.{}", ext));
+
+    let stem = std::path::Path::new(&file_name)
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .filter(|stem| !stem.is_empty())
+        .unwrap_or_else(|| "output".to_string());
+
+    candidate
+        .with_file_name(format!("{}.{}", stem, ext))
+        .to_string_lossy()
+        .into_owned()
 }
 
 fn read_file_content(path: &str) -> Result<String, String> {
@@ -998,4 +1041,40 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rust_language_has_rs_filter() {
+        assert_eq!(get_primary_extension("rust").as_deref(), Some("rs"));
+        assert_eq!(get_primary_extension("python").as_deref(), Some("py"));
+        assert_eq!(get_primary_extension("c").as_deref(), Some("c"));
+    }
+
+    #[test]
+    fn appends_language_extension_when_missing() {
+        assert_eq!(with_language_extension("/tmp/main", "c"), "/tmp/main.c");
+        assert_eq!(with_language_extension("main", "python"), "main.py");
+        assert_eq!(with_language_extension("/home/user/project", "rust"), "/home/user/project.rs");
+    }
+
+    #[test]
+    fn replaces_wrong_extension_with_language_one() {
+        assert_eq!(with_language_extension("/tmp/notes.txt", "c"), "/tmp/notes.c");
+        assert_eq!(with_language_extension("main.rs", "python"), "main.py");
+    }
+
+    #[test]
+    fn keeps_correct_extension() {
+        assert_eq!(with_language_extension("/tmp/main.c", "c"), "/tmp/main.c");
+        assert_eq!(with_language_extension("script.py", "python"), "script.py");
+    }
+
+    #[test]
+    fn unknown_language_keeps_path() {
+        assert_eq!(with_language_extension("/tmp/whatever", "brainfuck"), "/tmp/whatever");
+    }
 }

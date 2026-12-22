@@ -1,6 +1,6 @@
 [package]
 name = "illegacy"
-version = "0.3.6"
+version = "0.3.7"
 description = "Транспилятор"
 authors = ["fishman"]
 edition = "2021"
