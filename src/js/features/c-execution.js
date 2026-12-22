@@ -30,6 +30,13 @@ export function initCExecution() {
         updateCButtonsState();
     });
 
+    // Перепроверка доступности после операций над сервисами в настройках
+    // (установка/удаление/переустановка), иначе состояние кэшируется
+    // и кнопка запуска остаётся отключённой до перезапуска приложения
+    window.addEventListener('illegacy:docker-services-changed', () => {
+        updateCButtonsState();
+    });
+
     // Начальная проверка
     updateCButtonsState();
 

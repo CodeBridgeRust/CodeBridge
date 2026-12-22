@@ -368,3 +368,9 @@ function updateDockerStatus(pythonReady, cServiceReady, rustServiceReady) {
         elements.statusDocker.innerHTML = 'Docker: <span style="color: var(--error)">Не готов</span>';
     }
 }
+
+// Перепроверка статус-бара после операций над Docker-сервисами
+// (установка/удаление/переустановка), чтобы статус не устаревал
+window.addEventListener('illegacy:docker-services-changed', () => {
+    checkDockerStatus();
+});

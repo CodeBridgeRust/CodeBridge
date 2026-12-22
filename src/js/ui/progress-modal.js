@@ -73,6 +73,15 @@ function setupEventListeners() {
     });
 }
 
+// Сигнал для модулей, которые кэшируют доступность Docker-сервисов
+// (кнопки запуска кода, статус-бар). Отправляется только после
+// успешных операций над сервисами, поэтому перепроверки дешёвые и редкие.
+const DOCKER_SERVICES_CHANGED_EVENT = 'illegacy:docker-services-changed';
+
+function notifyDockerServicesChanged() {
+    window.dispatchEvent(new CustomEvent(DOCKER_SERVICES_CHANGED_EVENT));
+}
+
 function updateProgress(message, progress, isError) {
     // Пропускаем обновления с прогрессом 0 (это просто логи, а не прогресс)
     if (progress === 0.0 && !isError) return;
@@ -116,6 +125,8 @@ function updateProgress(message, progress, isError) {
             addLogLine('Процесс завершен с ошибкой', 'error');
         } else {
             addLogLine('Процесс завершен успешно!', 'success');
+            // Сервисы могли измениться — модули запуска кода перепроверят доступность
+            notifyDockerServicesChanged();
         }
         
         // Автоматически закрываем через 3 секунды после успеха
@@ -128,6 +139,9 @@ function updateProgress(message, progress, isError) {
                         refreshDockerServicesStatus();
                     }
                 });
+                // Вторая проверка: контейнер мог ещё подниматься,
+                // когда модули запуска кода впервые отработали событие
+                notifyDockerServicesChanged();
             }, 3000);
         }
     }
