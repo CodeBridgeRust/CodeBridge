@@ -1,6 +1,7 @@
 import { languageMap } from '../core/constants.js';
 import { escapeHtml } from '../core/utils.js';
 import { elements } from '../core/dom.js';
+import { showWarning } from '../ui/notification.js';
 
 // Загружаем Highlight.js из глобальной переменной
 const hljs = window.hljs;
@@ -166,7 +167,19 @@ export function initSyntaxHighlighting() {
     // input-событие уже придёт, но на случай его отсутствия
     ['inputCode', 'outputCode'].forEach((id, index) => {
         const panel = index === 0 ? 'input' : 'output';
-        elements[id].addEventListener('paste', () => scheduleHighlighting(panel));
+        elements[id].addEventListener('paste', (e) => {
+            // Пустой буфер обмена: показываем подсказку, а не «молчащую» вставку
+            let pastedText = '';
+            try {
+                pastedText = e.clipboardData ? e.clipboardData.getData('text') : '';
+            } catch (err) {
+                console.warn('Не удалось прочитать буфер обмена:', err);
+            }
+            if (!pastedText) {
+                showWarning('Буфер обмена пуст — вставлять нечего');
+            }
+            scheduleHighlighting(panel);
+        });
         elements[id].addEventListener('cut', () => scheduleHighlighting(panel));
     });
 }

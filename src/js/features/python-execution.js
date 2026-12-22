@@ -2,6 +2,8 @@
 
 const { invoke } = window.__TAURI__.core;
 
+import { showError, showWarning } from '../ui/notification.js';
+
 let isOutputServiceRunning = false;
 
 export function initPythonExecution() {
@@ -123,7 +125,7 @@ async function runPythonCode() {
     const code = outputCode.value;
 
     if (!code || !code.trim()) {
-        alert('Введите Python код для запуска');
+        showWarning('Введите Python код для запуска');
         return;
     }
 
@@ -162,7 +164,7 @@ async function runPythonCode() {
         const { writeToOutputTerminal } = await import('../ui/terminal-panel.js');
         writeToOutputTerminal(`Критическая ошибка: ${error}`, 'error');
         console.error('Ошибка выполнения Python кода:', error);
-        alert('Ошибка при выполнении Python кода: ' + error);
+        showError('Ошибка при выполнении Python кода: ' + error);
     } finally {
         // Восстанавливаем кнопку запуска
         runOutputBtn.disabled = false;
@@ -203,7 +205,7 @@ async function runRustCode() {
     const code = outputCode.value;
 
     if (!code || !code.trim()) {
-        alert('Введите Rust код для запуска');
+        showWarning('Введите Rust код для запуска');
         return;
     }
 
@@ -242,7 +244,7 @@ async function runRustCode() {
         const { writeToOutputTerminal } = await import('../ui/terminal-panel.js');
         writeToOutputTerminal(`Критическая ошибка: ${error}`, 'error');
         console.error('Ошибка выполнения Rust кода:', error);
-        alert('Ошибка при выполнении Rust кода: ' + error);
+        showError('Ошибка при выполнении Rust кода: ' + error);
     } finally {
         // Восстанавливаем кнопку запуска
         runOutputBtn.disabled = false;

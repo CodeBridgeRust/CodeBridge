@@ -1,5 +1,6 @@
 import { elements } from '../core/dom.js';
 import { updateSyntaxHighlighting } from '../editor/syntax-highlight.js';
+import { showError, showSuccess, showWarning } from '../ui/notification.js';
 
 const { invoke } = window.__TAURI__.core;
 
@@ -40,7 +41,7 @@ export function initFileHandlers() {
         } catch (error) {
             console.error('Ошибка при открытии файла:', error);
             if (!error.includes("Файл не выбран")) {
-                alert('Ошибка при открытии файла: ' + error);
+                showError('Ошибка при открытии файла: ' + error);
             }
             updateStatusBar('Ошибка при открытии файла');
         }
@@ -63,7 +64,7 @@ export function initFileHandlers() {
         }
 
         if (!contentToExport.trim()) {
-            alert('Нет содержимого для экспорта');
+            showWarning('Нет содержимого для экспорта');
             return;
         }
 
@@ -75,13 +76,13 @@ export function initFileHandlers() {
 
             if (savedPath) {
                 console.log('Файл успешно сохранен:', savedPath);
-                alert(`Файл успешно сохранен: ${savedPath}`);
+                showSuccess(`Файл успешно сохранен: ${savedPath}`);
                 updateStatusBar(`Файл сохранен: ${savedPath.split('/').pop() || savedPath.split('\\').pop()}`);
             }
         } catch (error) {
             console.error('Ошибка при сохранении файла:', error);
             if (!error.includes("Сохранение отменено")) {
-                alert('Ошибка при сохранении файла: ' + error);
+                showError('Ошибка при сохранении файла: ' + error);
             }
             updateStatusBar('Ошибка при сохранении файла');
         }
@@ -138,7 +139,7 @@ export function clearInput() {
 export async function exportFile() {
     const content = elements.outputCode.value;
     if (!content.trim()) {
-        alert('Нет данных для экспорта');
+        showWarning('Нет данных для экспорта');
         return;
     }
     

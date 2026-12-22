@@ -1,5 +1,6 @@
 import { elements } from '../core/dom.js';
 import { updateSyntaxHighlighting } from '../editor/syntax-highlight.js';
+import { showError, showWarning, showInfo } from '../ui/notification.js';
 
 const { invoke } = window.__TAURI__.core;
 
@@ -145,7 +146,7 @@ export async function translateCode() {
     let code = elements.inputCode.value;
 
     if (!code || !code.trim()) {
-        alert('Введите код для перевода');
+        showWarning('Введите код для перевода');
         return;
     }
 
@@ -161,7 +162,7 @@ export async function translateCode() {
         const errorMsg = `// Транспиляция из ${inputLang} в ${outputLang} пока не поддерживается\n// Доступно: C -> Python, C -> Rust`;
         elements.outputCode.value = errorMsg;
         updateSyntaxHighlighting();
-        alert(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, C -> Rust`);
+        showWarning(`Пара языков ${inputLang} -> ${outputLang} пока не поддерживается. Доступно: C -> Python, C -> Rust`);
         return;
     }
 }
@@ -185,7 +186,7 @@ async function translateCToPython(code) {
     if (!code || !code.trim()) {
         elements.outputCode.value = '# Пустой код после удаления комментариев';
         updateSyntaxHighlighting();
-        alert('Код содержит только комментарии. Нечего транслировать.');
+        showWarning('Код содержит только комментарии. Нечего транслировать.');
         return;
     }
 
@@ -242,13 +243,13 @@ async function performTranslation(code, command) {
             elements.outputCode.value = '';
             updateSyntaxHighlighting();
             console.error('Ошибка транспиляции:', result.error);
-            alert('Ошибка транспиляции: ' + result.error);
+            showError('Ошибка транспиляции: ' + result.error);
         }
     } catch (error) {
         console.error('Ошибка при переводе:', error);
         elements.outputCode.value = '';
         updateSyntaxHighlighting();
-        alert('Ошибка при переводе: ' + error);
+        showError('Ошибка при переводе: ' + error);
     } finally {
         // Восстанавливаем полный HTML кнопки (с иконкой)
         elements.translateBtn.innerHTML = originalHTML;
@@ -299,7 +300,7 @@ function addDebugButton() {
         console.log('После очистки:');
         console.log(cleaned.cleaned);
         
-        alert(`Комментарии удалены. Смотрите консоль (F12) для деталей.`);
+        showInfo(`Комментарии удалены. Смотрите консоль (F12) для деталей.`);
     });
     
     container.appendChild(debugBtn);

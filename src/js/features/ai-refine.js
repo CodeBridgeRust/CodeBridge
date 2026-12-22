@@ -8,6 +8,8 @@
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
+import { showError, showWarning } from '../ui/notification.js';
+
 // Событие, которое settings-modal рассылает после сохранения конфига ИИ
 const SETTINGS_CHANGED_EVENT = 'illegacy:llm-settings-changed';
 
@@ -127,11 +129,11 @@ async function runRefine() {
     const toLang = document.getElementById('output-lang-select')?.value ?? 'python';
 
     if (!source.trim()) {
-        alert('Сначала вставьте исходный код');
+        showWarning('Сначала вставьте исходный код');
         return;
     }
     if (!output.trim()) {
-        alert('Сначала выполните перевод — оптимизировать нечего');
+        showWarning('Сначала выполните перевод — оптимизировать нечего');
         return;
     }
 
@@ -165,7 +167,7 @@ async function runRefine() {
         const message = typeof error === 'string' ? error : String(error);
         console.error('ИИ-оптимизация не удалась:', error);
         setPanelStatus('Ошибка', true);
-        alert('ИИ-оптимизация не удалась: ' + message);
+        showError('ИИ-оптимизация не удалась: ' + message, 'Ответ ИИ недоступен');
     } finally {
         setBusy(false);
     }

@@ -1,6 +1,8 @@
 // Модуль модального окна настроек
 
 const THEME_KEY = 'illegacy-theme';
+
+import { showError, confirmPopup } from '../ui/notification.js';
 const UI_STYLE_KEY = 'illegacy-ui-style';
 const COMPACT_MODE_KEY = 'illegacy-compact-mode';
 const FONT_SIZE_KEY = 'illegacy-font-size';
@@ -149,7 +151,7 @@ async function saveSettings(e) {
         window.dispatchEvent(new CustomEvent('illegacy:llm-settings-changed'));
     } catch (error) {
         console.error('Ошибка сохранения настроек ИИ:', error);
-        alert('Не удалось сохранить настройки ИИ: ' + error);
+        showError('Не удалось сохранить настройки ИИ: ' + error);
     }
 
     closeSettings();
@@ -158,7 +160,14 @@ async function saveSettings(e) {
 async function resetSettings(e) {
     if (e) e.preventDefault();
     
-    if (confirm('Вы уверены, что хотите сбросить все настройки?')) {
+    const confirmed = await confirmPopup({
+        title: 'Сброс настроек',
+        message: 'Вы уверены, что хотите сбросить все настройки?',
+        confirmLabel: 'Сбросить',
+        cancelLabel: 'Отмена',
+    });
+
+    if (confirmed) {
         localStorage.removeItem(THEME_KEY);
         localStorage.removeItem(UI_STYLE_KEY);
         localStorage.removeItem(COMPACT_MODE_KEY);

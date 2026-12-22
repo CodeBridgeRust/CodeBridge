@@ -2,6 +2,8 @@
 
 const { invoke } = window.__TAURI__.core;
 
+import { showError, showWarning } from '../ui/notification.js';
+
 let isCRunning = false;
 let cExecution = null;
 
@@ -99,7 +101,7 @@ async function runCCode() {
     const code = inputCode.value;
 
     if (!code || !code.trim()) {
-        alert('Введите C код для запуска');
+        showWarning('Введите C код для запуска');
         return;
     }
 
@@ -138,7 +140,7 @@ async function runCCode() {
         const { writeToInputTerminal } = await import('../ui/terminal-panel.js');
         writeToInputTerminal(`Критическая ошибка: ${error}`, 'error');
         console.error('Ошибка выполнения C кода:', error);
-        alert('Ошибка при выполнении C кода: ' + error);
+        showError('Ошибка при выполнении C кода: ' + error);
     } finally {
         // Восстанавливаем кнопку запуска
         runInputBtn.disabled = false;
