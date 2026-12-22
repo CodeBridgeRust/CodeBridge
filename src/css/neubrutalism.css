@@ -493,7 +493,7 @@ html[data-ui-style="neubrutalism"] .context-menu-separator {
 /* ------------------------------------------------------------------ */
 
 html[data-ui-style="neubrutalism"] body {
-    cursor: url("../assets/cursors/arrow.svg") 5 2, auto;
+    cursor: url("../assets/cursors/arrow.svg") 3 1, auto;
 }
 
 html[data-ui-style="neubrutalism"] button,
@@ -501,30 +501,30 @@ html[data-ui-style="neubrutalism"] a,
 html[data-ui-style="neubrutalism"] .jb-select,
 html[data-ui-style="neubrutalism"] .settings-tab,
 html[data-ui-style="neubrutalism"] .terminal-panel.hidden .terminal-header {
-    cursor: url("../assets/cursors/pointer.svg") 5 2, pointer;
+    cursor: url("../assets/cursors/pointer.svg") 3 1, pointer;
 }
 
 html[data-ui-style="neubrutalism"] .code-textarea {
-    cursor: url("../assets/cursors/text.svg") 14 14, text;
+    cursor: url("../assets/cursors/text.svg") 10 10, text;
 }
 
 html[data-ui-style="neubrutalism"] .resizer,
 html[data-ui-style="neubrutalism"] .resizing {
-    cursor: url("../assets/cursors/resize-h.svg") 14 14, col-resize;
+    cursor: url("../assets/cursors/resize-h.svg") 10 10, col-resize;
 }
 
 /* Разделители терминала — после .resizing, чтобы перебить его */
 html[data-ui-style="neubrutalism"] .terminal-resizer {
-    cursor: url("../assets/cursors/resize-v.svg") 14 14, ns-resize;
+    cursor: url("../assets/cursors/resize-v.svg") 10 10, ns-resize;
 }
 
 html[data-ui-style="neubrutalism"] .terminal-split-resizer {
-    cursor: url("../assets/cursors/resize-h.svg") 14 14, ew-resize;
+    cursor: url("../assets/cursors/resize-h.svg") 10 10, ew-resize;
 }
 
 html[data-ui-style="neubrutalism"] button:disabled,
 html[data-ui-style="neubrutalism"] .jb-select:disabled,
 html[data-ui-style="neubrutalism"] .code-actions .jb-button:disabled,
 html[data-ui-style="neubrutalism"] .jb-switch:has(input:disabled) .switch-track {
-    cursor: url("../assets/cursors/not-allowed.svg") 14 14, not-allowed;
+    cursor: url("../assets/cursors/not-allowed.svg") 10 10, not-allowed;
 }

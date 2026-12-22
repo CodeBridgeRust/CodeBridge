@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
-  <circle cx="14" cy="14" r="9.5" fill="none" stroke="#ff5c4d" stroke-width="4"/>
-  <line x1="7.5" y1="7.5" x2="20.5" y2="20.5"
-        stroke="#ff5c4d" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <!-- Тень-контур со смещением вправо-вниз -->
+  <circle cx="10" cy="10" r="6.8" transform="translate(2 2)" fill="none"
+          stroke="#191919" stroke-width="3"/>
+  <line x1="4.8" y1="4.8" x2="15.2" y2="15.2"
+        transform="translate(2 2)" stroke="#191919" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="10" cy="10" r="6.8" fill="none" stroke="#ff5c4d" stroke-width="3"/>
+  <line x1="4.8" y1="4.8" x2="15.2" y2="15.2"
+        stroke="#ff5c4d" stroke-width="3" stroke-linecap="round"/>
 </svg>

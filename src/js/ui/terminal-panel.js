@@ -30,7 +30,7 @@ function resizeCursor(axis) {
     const neo =
         document.documentElement.getAttribute('data-ui-style') === 'neubrutalism';
     if (!neo) return named;
-    return `url(assets/cursors/resize-${axis === 'v' ? 'v' : 'h'}.svg) 14 14, ${named}`;
+    return `url(assets/cursors/resize-${axis === 'v' ? 'v' : 'h'}.svg) 10 10, ${named}`;
 }
 
 export function initTerminalPanel() {
