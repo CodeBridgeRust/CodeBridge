@@ -563,11 +563,27 @@ struct CExecutionResult {
     return_code: Option<i32>,
 }
 
+/// Результат выполнения Rust кода
+#[derive(Debug, Serialize, Deserialize)]
+struct RustExecutionResult {
+    success: bool,
+    stdout: Option<String>,
+    stderr: Option<String>,
+    return_code: Option<i32>,
+}
+
 /// Статус C сервиса
 #[derive(Debug, Serialize, Deserialize)]
 struct CStatus {
     available: bool,
     gcc_available: bool,
+}
+
+/// Статус Rust сервиса
+#[derive(Debug, Serialize, Deserialize)]
+struct RustStatus {
+    available: bool,
+    rustc_available: bool,
 }
 
 /// Выполнение Python кода
@@ -802,6 +818,145 @@ async fn stop_c_execution() -> Result<String, String> {
         .to_string())
 }
 
+/// Проверка статуса Rust сервиса
+#[tauri::command]
+async fn check_rust_status() -> Result<RustStatus, String> {
+    info!("Проверка статуса Rust сервиса");
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+        .map_err(|e| format!("Ошибка создания клиента: {}", e))?;
+
+    match client
+        .get("http://localhost:5004/health")
+        .send()
+        .await
+    {
+        Ok(response) => {
+            if response.status().is_success() {
+                match response.json::<serde_json::Value>().await {
+                    Ok(json) => Ok(RustStatus {
+                        available: true,
+                        rustc_available: json
+                            .get("rustc_available")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false),
+                    }),
+                    Err(_) => Ok(RustStatus {
+                        available: true,
+                        rustc_available: false,
+                    }),
+                }
+            } else {
+                Ok(RustStatus {
+                    available: false,
+                    rustc_available: false,
+                })
+            }
+        }
+        Err(_) => Ok(RustStatus {
+            available: false,
+            rustc_available: false,
+        }),
+    }
+}
+
+/// Выполнение Rust кода (компилирует rustc внутри rust-service и запускает)
+#[tauri::command]
+async fn execute_rust_code(code: String) -> Result<RustExecutionResult, String> {
+    info!(
+        "Запуск выполнения Rust кода, длина кода: {} символов",
+        code.len()
+    );
+
+    // Компиляция rustc может занять до минуты, запуск — до 30 секунд
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(95))
+        .build()
+        .map_err(|e| format!("Ошибка создания клиента: {}", e))?;
+
+    let response = client
+        .post("http://localhost:5004/execute")
+        .json(&serde_json::json!({
+            "code": code
+        }))
+        .send()
+        .await
+        .map_err(|e| format!("Ошибка запроса к Rust сервису: {}", e))?;
+
+    let status = response.status();
+
+    if !status.is_success() {
+        let error_body = response.text().await.unwrap_or_else(|_| "Неизвестная ошибка".to_string());
+        return Ok(RustExecutionResult {
+            success: false,
+            stdout: None,
+            stderr: Some(format!("Ошибка Rust сервиса ({}): {}", status, error_body)),
+            return_code: None,
+        });
+    }
+
+    let result: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| format!("Ошибка парсинга ответа Rust: {}", e))?;
+
+    Ok(RustExecutionResult {
+        success: result
+            .get("success")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        stdout: result
+            .get("stdout")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        stderr: result
+            .get("stderr")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        return_code: result
+            .get("return_code")
+            .and_then(|v| v.as_i64())
+            .map(|v| v as i32),
+    })
+}
+
+/// Остановка выполнения Rust кода
+#[tauri::command]
+async fn stop_rust_execution() -> Result<String, String> {
+    info!("Остановка выполнения Rust кода");
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+        .map_err(|e| format!("Ошибка создания клиента: {}", e))?;
+
+    let response = client
+        .post("http://localhost:5004/stop")
+        .send()
+        .await
+        .map_err(|e| format!("Ошибка запроса остановки: {}", e))?;
+
+    let status = response.status();
+
+    if !status.is_success() {
+        let error_body = response.text().await.unwrap_or_else(|_| "Неизвестная ошибка".to_string());
+        return Err(format!("Ошибка остановки ({}): {}", status, error_body));
+    }
+
+    let result: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| format!("Ошибка парсинга ответа: {}", e))?;
+
+    Ok(result
+        .get("message")
+        .and_then(|v| v.as_str())
+        .unwrap_or("Выполнено")
+        .to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Инициализация логгера
@@ -824,10 +979,13 @@ pub fn run() {
             check_parser_status,
             check_python_status,
             check_c_status,
+            check_rust_status,
             execute_python_code,
             stop_python_execution,
             execute_c_code,
             stop_c_execution,
+            execute_rust_code,
+            stop_rust_execution,
             get_supported_languages,
             simple_transpile,
             docker::check_docker_services_status,

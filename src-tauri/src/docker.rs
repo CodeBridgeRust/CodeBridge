@@ -17,6 +17,7 @@ static DOCKER_DIR_CACHE: OnceLock<PathBuf> = OnceLock::new();
 pub struct DockerServicesStatus {
     pub python_service: bool,
     pub c_service: bool,
+    pub rust_service: bool,
 }
 
 /// Статус выполнения скрипта
@@ -68,6 +69,11 @@ fn check_c_service_status() -> bool {
     check_service_health("http://localhost:5003/health", "c-service")
 }
 
+/// Проверка статуса Rust сервиса
+fn check_rust_service_status() -> bool {
+    check_service_health("http://localhost:5004/health", "rust-service")
+}
+
 /// Проверка статусов всех Docker сервисов
 /// Асинхронная: блокирующие HTTP-проверки уходят в spawn_blocking,
 /// чтобы не подвешивать главный поток при старте приложения
@@ -75,20 +81,25 @@ fn check_c_service_status() -> bool {
 pub async fn check_docker_services_status() -> Result<DockerServicesStatus, String> {
     info!("Проверка статусов Docker сервисов");
 
-    let (python_service, c_service) = tokio::task::spawn_blocking(|| {
-        (check_python_service_status(), check_c_service_status())
+    let (python_service, c_service, rust_service) = tokio::task::spawn_blocking(|| {
+        (
+            check_python_service_status(),
+            check_c_service_status(),
+            check_rust_service_status(),
+        )
     })
     .await
     .map_err(|e| format!("Ошибка проверки сервисов: {e}"))?;
 
     info!(
-        "Статусы сервисов - Python: {}, C Service: {}",
-        python_service, c_service
+        "Статусы сервисов - Python: {}, C Service: {}, Rust Service: {}",
+        python_service, c_service, rust_service
     );
 
     Ok(DockerServicesStatus {
         python_service,
         c_service,
+        rust_service,
     })
 }
 
@@ -371,8 +382,10 @@ fn parse_progress_from_line(line: &str) -> (f64, String) {
         return (0.75, "Сборка python-service...".to_string());
     } else if clean_line.contains("Сборка c-service") {
         return (0.85, "Сборка c-service...".to_string());
+    } else if clean_line.contains("Сборка rust-service") {
+        return (0.9, "Сборка rust-service...".to_string());
     } else if clean_line.contains("=== Шаг 4: Запуск сервисов ===") {
-        return (0.9, "Запуск сервисов...".to_string());
+        return (0.92, "Запуск сервисов...".to_string());
     } else if clean_line.contains("Перезагрузка завершена") {
         return (1.0, "Завершено!".to_string());
     } else if clean_line.contains("Контейнер остановлен") || clean_line.contains("Контейнер удалён") ||
@@ -380,7 +393,8 @@ fn parse_progress_from_line(line: &str) -> (f64, String) {
         return (0.2, "Остановка контейнеров...".to_string());
     } else if clean_line.contains("Образ удалён") || clean_line.contains("[OK] Образ удалён") {
         return (0.4, "Удаление образов...".to_string());
-    } else if clean_line.contains("Запуск Python сервиса") || clean_line.contains("Запуск C service") {
+    } else if clean_line.contains("Запуск Python сервиса") || clean_line.contains("Запуск C service") ||
+              clean_line.contains("Запуск Rust service") {
         return (0.95, "Запуск сервисов...".to_string());
     }
 

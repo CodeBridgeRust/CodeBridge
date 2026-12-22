@@ -16,12 +16,20 @@ docker run -d \
   --restart unless-stopped \
   c-service:latest
 
+# Запуск Rust service (rustc + запуск Rust кода) в фоне
+echo "Запуск Rust service..."
+docker run -d \
+  --name rust-service \
+  -p 5004:5004 \
+  --restart unless-stopped \
+  rust-service:latest
+
 echo "Сервисы запущены:"
-docker ps | grep -E "python-service|c-service"
+docker ps | grep -E "python-service|c-service|rust-service"
 
 echo "
 Для остановки:
-  docker stop python-service c-service
+  docker stop python-service c-service rust-service
 Для удаления:
-  docker rm python-service c-service
+  docker rm python-service c-service rust-service
 "

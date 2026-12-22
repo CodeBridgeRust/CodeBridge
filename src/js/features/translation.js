@@ -317,6 +317,7 @@ export async function checkDockerStatus() {
         // Проверяем каждый сервис
         const pythonReady = servicesStatus.python_service;
         const cServiceReady = servicesStatus.c_service;
+        const rustServiceReady = servicesStatus.rust_service;
 
         if (!pythonReady) {
             console.warn('Python сервис не запущен. Выполнение Python кода может не работать.');
@@ -326,32 +327,38 @@ export async function checkDockerStatus() {
             console.warn('C сервис не запущен. Выполнение C кода может не работать.');
         }
 
+        if (!rustServiceReady) {
+            console.warn('Rust сервис не запущен. Выполнение Rust кода может не работать.');
+        }
+
         // Обновляем статус-бар
-        updateDockerStatus(pythonReady, cServiceReady);
+        updateDockerStatus(pythonReady, cServiceReady, rustServiceReady);
 
         return {
             python_service: pythonReady,
-            c_service: cServiceReady
+            c_service: cServiceReady,
+            rust_service: rustServiceReady
         };
     } catch (error) {
         console.error('Ошибка при проверке сервисов:', error);
 
         // Обновляем статус-бар с ошибкой
-        updateDockerStatus(false, false);
+        updateDockerStatus(false, false, false);
 
         return {
             python_service: false,
             c_service: false,
+            rust_service: false,
             error: error.toString()
         };
     }
 }
 
-function updateDockerStatus(pythonReady, cServiceReady) {
+function updateDockerStatus(pythonReady, cServiceReady, rustServiceReady) {
     if (!elements.statusDocker) return;
 
-    const allReady = pythonReady && cServiceReady;
-    const partialReady = pythonReady || cServiceReady;
+    const allReady = pythonReady && cServiceReady && rustServiceReady;
+    const partialReady = pythonReady || cServiceReady || rustServiceReady;
 
     if (allReady) {
         elements.statusDocker.innerHTML = 'Docker: <span style="color: var(--success)">Готов</span>';

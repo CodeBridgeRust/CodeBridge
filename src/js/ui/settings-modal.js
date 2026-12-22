@@ -304,9 +304,11 @@ async function checkDockerStatusInModal() {
         const servicesStatus = await invoke('check_docker_services_status');
 
         const allReady = servicesStatus.python_service && 
-                         servicesStatus.c_service;
+                         servicesStatus.c_service && 
+                         servicesStatus.rust_service;
         const partialReady = servicesStatus.python_service || 
-                             servicesStatus.c_service;
+                             servicesStatus.c_service || 
+                             servicesStatus.rust_service;
 
         if (allReady) {
             dockerStatusEl.className = 'badge badge-success';
@@ -354,6 +356,13 @@ function updateServiceStatusUI(status) {
     const cServiceLabel = document.getElementById('c-service-label');
     if (cServiceDot && cServiceLabel) {
         updateServiceIndicator(cServiceDot, cServiceLabel, status.c_service);
+    }
+
+    // Rust Service
+    const rustServiceDot = document.getElementById('rust-service-dot');
+    const rustServiceLabel = document.getElementById('rust-service-label');
+    if (rustServiceDot && rustServiceLabel) {
+        updateServiceIndicator(rustServiceDot, rustServiceLabel, status.rust_service);
     }
 }
 

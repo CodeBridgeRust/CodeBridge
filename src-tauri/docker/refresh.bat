@@ -7,11 +7,13 @@ echo.
 echo === Шаг 1: Остановка и удаление контейнеров ===
 call :cleanup_container "python-service"
 call :cleanup_container "c-service"
+call :cleanup_container "rust-service"
 echo.
 
 echo === Шаг 2: Удаление старых образов ===
 call :remove_image "python-service:latest"
 call :remove_image "c-service:latest"
+call :remove_image "rust-service:latest"
 echo.
 
 echo === Шаг 3: Сборка новых образов ===
@@ -29,7 +31,7 @@ echo.
 echo === Перезагрузка завершена! ===
 echo.
 echo Проверка статуса сервисов:
-docker ps --filter "name=python-service" --filter "name=c-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker ps --filter "name=python-service" --filter "name=c-service" --filter "name=rust-service" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 exit /b 0
 

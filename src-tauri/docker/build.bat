@@ -23,5 +23,15 @@ if errorlevel 1 (
 )
 cd ..
 
+echo Сборка rust-service...
+cd rust-service
+docker build -t rust-service:latest .
+if errorlevel 1 (
+    echo Ошибка сборки rust-service
+    cd ..
+    exit /b 1
+)
+cd ..
+
 echo Готово! Образы собраны:
-docker images | findstr /R "python-service c-service"
+docker images | findstr /R "python-service c-service rust-service"
