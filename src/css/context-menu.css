@@ -1,0 +1,76 @@
+/* Контекстное меню (ПКМ): заменяет системное меню вебвью.
+   Базовые стили берут тему из CSS-переменных, поэтому обе темы
+   (глассморфизм / необрутализм) получают подходящую палитру;
+   необрутализм-специфичные переопределения — в neubrutalism.css. */
+
+.context-menu {
+    position: fixed;
+    z-index: 2000;
+    display: none;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    min-width: 230px;
+    padding: var(--spacing-xs);
+    background: var(--glass-bg-heavy);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(var(--blur-lg));
+    -webkit-backdrop-filter: blur(var(--blur-lg));
+}
+
+.context-menu.open {
+    display: flex;
+}
+
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    width: 100%;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.context-menu-item:hover:not(:disabled) {
+    background: var(--accent-primary-glass);
+}
+
+.context-menu-item:focus-visible {
+    background: var(--accent-primary-glass);
+    box-shadow: var(--shadow-focus);
+}
+
+.context-menu-item:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+}
+
+.context-menu-label {
+    flex: 1;
+}
+
+.context-menu-shortcut {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.context-menu-item:disabled .context-menu-shortcut {
+    color: var(--text-disabled);
+}
+
+.context-menu-separator {
+    height: 1px;
+    margin: var(--spacing-xxs) var(--spacing-xs);
+    background: var(--glass-border-subtle);
+}

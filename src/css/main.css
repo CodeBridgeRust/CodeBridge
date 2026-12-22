@@ -11,5 +11,6 @@
 @import './notification.css';
 @import './settings.css';
 @import './ai-reasoning.css';
+@import './context-menu.css';
 /* Стиль необрутализма — последним, чтобы переопределить тему и глассморфизм */
 @import './neubrutalism.css';

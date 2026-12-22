@@ -8,6 +8,7 @@ import { initIndentation } from './editor/indentation.js';
 import { initHistory } from './editor/history.js';
 import { initKeyboardShortcuts } from './ui/keyboard-shortcuts.js';
 import { initSettingsModal } from './ui/settings-modal.js';
+import { initContextMenu } from './ui/context-menu.js';
 import { initTerminalPanel } from './ui/terminal-panel.js';
 import { initAboutPage } from './ui/about.js';
 import { initPythonExecution } from './features/python-execution.js';
@@ -53,6 +54,7 @@ function initApp() {
     initHistory(); // Инициализируем историю
     initKeyboardShortcuts(); // Инициализируем горячие клавиши
     initSettingsModal(); // Инициализируем модальное окно настроек
+    initContextMenu(); // Инициализируем контекстное меню (ПКМ)
     initTerminalPanel(); // Инициализируем панель терминала
     initAboutPage(); // Инициализируем страницу "О программе"
     initPythonExecution(); // Инициализируем выполнение Python кода

@@ -22,6 +22,17 @@ let terminalSplitResizer = null;
 let inputTerminalSection = null;
 let outputTerminalSection = null;
 
+// Курсор ресайза: в необрутализме — тематический SVG,
+// в остальных стилях — системный. Инлайновый cursor перекрывает CSS,
+// поэтому выбор стиля делается здесь, а не в stylesheet.
+function resizeCursor(axis) {
+    const named = axis === 'v' ? 'ns-resize' : 'ew-resize';
+    const neo =
+        document.documentElement.getAttribute('data-ui-style') === 'neubrutalism';
+    if (!neo) return named;
+    return `url(assets/cursors/resize-${axis === 'v' ? 'v' : 'h'}.svg) 14 14, ${named}`;
+}
+
 export function initTerminalPanel() {
     terminalPanel = document.getElementById('terminalPanel');
     terminalResizer = document.getElementById('terminal-resizer');
@@ -123,7 +134,7 @@ function startResize(e) {
     startHeight = terminalPanel.offsetHeight;
 
     terminalResizer.classList.add('resizing');
-    document.body.style.cursor = 'ns-resize';
+    document.body.style.cursor = resizeCursor('v');
     document.body.style.userSelect = 'none';
 
     e.preventDefault();
@@ -164,7 +175,7 @@ function startSplitResize(e) {
     startSplitPercent = (inputRect.width / totalWidth) * 100;
 
     terminalSplitResizer.classList.add('resizing');
-    document.body.style.cursor = 'ew-resize';
+    document.body.style.cursor = resizeCursor('h');
     document.body.style.userSelect = 'none';
 
     e.preventDefault();
@@ -231,7 +242,7 @@ function initControls() {
     // Наведение на скрытый терминал для подсказки
     terminalPanel.addEventListener('mouseenter', function() {
         if (terminalPanel.classList.contains('hidden')) {
-            terminalPanel.style.cursor = 'ns-resize';
+            terminalPanel.style.cursor = resizeCursor('v');
         }
     });
 
