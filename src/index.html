@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-bs-theme="dark">
+<html lang="ru" data-bs-theme="dark" data-ui-style="glass">
 
 <head>
     <meta charset="UTF-8" />
@@ -28,6 +28,19 @@
 </head>
 
 <body>
+    <!-- SVG-фильтр «жидкого стекла»: преломление того, что за панелью
+         (включая текст) через feTurbulence + feDisplacementMap.
+         Используется в css/liquid-glass.css как backdrop-filter: url(#illegacy-liquid) -->
+    <svg class="liquid-glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="illegacy-liquid" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.005 0.009" numOctaves="2" seed="8" result="liquid-noise" />
+                <feGaussianBlur in="liquid-noise" stdDeviation="7" result="liquid-soft-noise" />
+                <feDisplacementMap in="SourceGraphic" in2="liquid-soft-noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
     <div class="app-container">
         <!-- Главная панель инструментов (Toolbar) -->
         <header class="main-toolbar">
@@ -375,7 +388,7 @@
                         <div class="setting-item">
                             <div class="setting-info">
                                 <label class="setting-label" for="ui-style-select">Стиль интерфейса</label>
-                                <p class="setting-description">Глассморфизм с матовым стеклом или необрутализм с жирными рамками</p>
+                                <p class="setting-description">Глассморфизм — жидкое стекло с преломлением, или необрутализм с жирными рамками</p>
                             </div>
                             <div class="setting-control">
                                 <select id="ui-style-select" class="jb-select">

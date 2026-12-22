@@ -12,5 +12,7 @@
 @import './settings.css';
 @import './ai-reasoning.css';
 @import './context-menu.css';
+/* Жидкое стекло (глассморфизм) — до необрутализма, чтобы тот мог переопределить */
+@import './liquid-glass.css';
 /* Стиль необрутализма — последним, чтобы переопределить тему и глассморфизм */
 @import './neubrutalism.css';

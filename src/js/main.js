@@ -33,9 +33,10 @@ applySavedTheme();
 const UI_STYLE_KEY = 'illegacy-ui-style';
 function applySavedUiStyle() {
     const savedUiStyle = localStorage.getItem(UI_STYLE_KEY) || 'glass';
-    if (savedUiStyle === 'neubrutalism') {
-        document.documentElement.setAttribute('data-ui-style', 'neubrutalism');
-    }
+    document.documentElement.setAttribute(
+        'data-ui-style',
+        savedUiStyle === 'neubrutalism' ? 'neubrutalism' : 'glass'
+    );
 }
 applySavedUiStyle();
 

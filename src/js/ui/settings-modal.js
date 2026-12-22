@@ -260,11 +260,7 @@ function applyTheme(theme) {
 function applyUiStyle(style) {
     const html = document.documentElement;
 
-    if (style === 'neubrutalism') {
-        html.setAttribute('data-ui-style', 'neubrutalism');
-    } else {
-        html.removeAttribute('data-ui-style');
-    }
+    html.setAttribute('data-ui-style', style === 'neubrutalism' ? 'neubrutalism' : 'glass');
 }
 
 function applyCompactMode(enabled) {
