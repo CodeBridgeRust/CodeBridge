@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from flask import Flask, request, jsonify
+import re
 import subprocess
 import tempfile
 import os
@@ -10,6 +11,13 @@ app = Flask(__name__)
 
 # Глобальная переменная для хранения текущего процесса
 current_process = None
+
+
+# Объявление точки входа генератора: `extern "C" fn main`, возможно уже
+# с модификаторами видимости (`pub`, `pub(crate)`) и `unsafe`.
+MAIN_FN_RE = re.compile(
+    r'(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?extern "C" fn main\b'
+)
 
 
 def wrap_rust_source(code):
@@ -31,11 +39,16 @@ def wrap_rust_source(code):
     if 'extern "C" fn main' in code:
         # Внутри модуля точка входа должна быть публичной: если
         # сгенерированный main объявлен без pub — открываем видимость.
-        if 'pub extern "C" fn main' not in code:
-            code = code.replace(
-                'extern "C" fn main',
-                'pub extern "C" fn main',
-                1,
+        # Генератор выдаёт `pub unsafe extern "C" fn main`, так что
+        # `pub` уже может присутствовать — добавлять его повторно
+        # нельзя (иначе `pub unsafe pub extern ...`).
+        match = MAIN_FN_RE.search(code)
+        if match and not match.group(0).startswith('pub'):
+            code = (
+                code[: match.start()]
+                + 'pub '
+                + match.group(0)
+                + code[match.end() :]
             )
         return (
             "mod generated {\n"
