@@ -11,14 +11,8 @@
 // поэтому поведение совпадает с горячими клавишами и тулбаром.
 
 import { elements } from '../core/dom.js';
-import {
-    getAreaText,
-    getAreaSelection,
-    setAreaSelection,
-    setAreaText,
-} from '../editor/code-area.js';
-import { updateSyntaxHighlighting } from '../editor/syntax-highlight.js';
-import { showWarning } from './notification.js';
+import { getAreaText, setAreaSelection } from '../editor/code-area.js';
+import { pasteInto } from '../editor/paste.js';
 
 let menuEl = null;
 
@@ -73,40 +67,6 @@ function hasSelectionIn(area) {
         !sel.isCollapsed &&
         area.contains(sel.anchorNode)
     );
-}
-
-// Вставка текста в позицию курсора — фолбэк для execCommand('paste')
-function insertTextAtSelection(area, text) {
-    const { start, end } = getAreaSelection(area);
-    const full = getAreaText(area);
-    const next = full.slice(0, start) + text + full.slice(end);
-
-    setAreaText(area, next);
-    updateSyntaxHighlighting();
-    setAreaSelection(area, start + text.length, start + text.length);
-
-    // Чтобы история (Ctrl+Z) увидела изменение
-    area.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-async function pasteInto(area) {
-    area.focus({ preventScroll: true });
-
-    // 1) Стандартный execCommand — работает под жестом пользователя
-    //    в WebKitGTK и WebView2
-    try {
-        if (document.execCommand('paste')) return;
-    } catch (e) {
-        // переходим к асинхронному Clipboard API
-    }
-
-    // 2) Фолбэк через Clipboard API
-    try {
-        const text = await navigator.clipboard.readText();
-        if (text) insertTextAtSelection(area, text);
-    } catch (e) {
-        showWarning('Не удалось получить буфер обмена — вставьте через Ctrl+V');
-    }
 }
 
 function clickToolbar(id) {

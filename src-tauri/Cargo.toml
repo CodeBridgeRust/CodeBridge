@@ -1,6 +1,6 @@
 [package]
 name = "illegacy"
-version = "0.3.7"
+version = "0.3.8"
 description = "Транспилятор"
 authors = ["fishman"]
 edition = "2021"
@@ -45,6 +45,9 @@ rand = "0.8"
 # Нативная цепочка C -> Rust: парсер и генератор из CodeBridgeRust
 c-parser = { path = "vendor/c-parser/crates/c-parser" }
 rust-generator = { path = "vendor/rust-generator/crates/rust-generator" }
+
+[target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))'.dependencies]
+gtk = { version = "0.18", features = ["v3_24"] }
 
 [features]
 default = ["custom-protocol"]

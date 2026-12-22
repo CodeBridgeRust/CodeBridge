@@ -3,6 +3,7 @@ import { escapeHtml } from '../core/utils.js';
 import { elements } from '../core/dom.js';
 import { showWarning } from '../ui/notification.js';
 import { getAreaSelection, setAreaSelection } from './code-area.js';
+import { pasteInto } from './paste.js';
 
 // Highlight.js подключён отложенным скриптом: порядок исполнения
 // defer-скриптов и ES-модулей не гарантирован (WebKit может выполнить
@@ -156,12 +157,30 @@ export function initSyntaxHighlighting() {
     elements.inputLangSelect.addEventListener('change', updateSyntaxHighlighting);
     elements.outputLangSelect.addEventListener('change', updateSyntaxHighlighting);
 
+    // Ctrl+V перехватываем на keydown, до нативной вставки: под Wayland
+    // WebKitGTK может выполнить пустую нативную вставку до/вместо DOM
+    // paste-события — именно она роняла вебвью. Своя вставка из paste.js
+    // детерминирована на всех платформах: пустой буфер даёт уведомление,
+    // текст вставляется в курсор.
+    document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if (e.key !== 'v' && e.key !== 'V') return;
+        const area =
+            e.target instanceof Element
+                ? e.target.closest('.code-textarea')
+                : null;
+        if (!area) return;
+        e.preventDefault();
+        pasteInto(area);
+    });
+
     // Вставка/вырезание тоже проходят через планировщик:
     // input-событие уже придёт, но на случай его отсутствия
     ['inputCode', 'outputCode'].forEach((id, index) => {
         const panel = index === 0 ? 'input' : 'output';
         elements[id].addEventListener('paste', (e) => {
-            // Пустой буфер обмена: показываем подсказку, а не «молчащую» вставку
+            // Пустой буфер обмена: гасим нативную вставку (пустая вставка
+            // приводила к вылету) и показываем всплывающее окно
             let pastedText = '';
             try {
                 pastedText = e.clipboardData ? e.clipboardData.getData('text') : '';
@@ -169,7 +188,9 @@ export function initSyntaxHighlighting() {
                 console.warn('Не удалось прочитать буфер обмена:', err);
             }
             if (!pastedText) {
+                e.preventDefault();
                 showWarning('Буфер обмена пуст — вставлять нечего');
+                return;
             }
             scheduleHighlighting(panel);
         });

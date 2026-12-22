@@ -1000,6 +1000,45 @@ async fn stop_rust_execution() -> Result<String, String> {
         .to_string())
 }
 
+/// Текст системного буфера обмена.
+///
+/// Читается напрямую через GTK-clipboard, чтобы фронтенд мог отличить
+/// «буфер пуст» от «буфер недоступен» ещё до нативной вставки: пустая
+/// вставка из пустого буфера приводила к вылету вебвью.
+/// `Some(text)` — буфер прочитан (пустая строка означает пустой буфер),
+/// `None` — буфер недоступен (платформа без GTK-мостов).
+#[tauri::command]
+async fn clipboard_read_text(window: tauri::WebviewWindow) -> Option<String> {
+    info!("clipboard_read_text: запрос из фронтенда");
+    #[cfg(target_os = "linux")]
+    {
+        // GTK-clipboard живёт в главном потоке, а команды приходят из
+        // IPC-потока — переезжаем в главный поток и ждём результат
+        let (tx, rx) = std::sync::mpsc::channel::<Option<String>>();
+        let scheduled = window.run_on_main_thread(move || {
+            // wait_for_text блокирует до ответа владельца буфера;
+            // нет владельца / нет текстового формата — считаем буфер пустым
+            let text = gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD)
+                .wait_for_text()
+                .map(|text| text.to_string())
+                .unwrap_or_default();
+            let _ = tx.send(Some(text));
+        });
+        if scheduled.is_err() {
+            warn!("clipboard_read_text: главный поток недоступен");
+            return None;
+        }
+        let result = rx.recv().ok().flatten();
+        info!("clipboard_read_text: результат {:?}", result);
+        result
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = window;
+        None
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Инициализация логгера
@@ -1038,6 +1077,7 @@ pub fn run() {
             llm::llm_save_config,
             llm::llm_check_connection,
             llm::llm_refine,
+            clipboard_read_text,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
