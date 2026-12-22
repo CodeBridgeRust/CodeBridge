@@ -129,9 +129,8 @@
     contain: layout paint;
 }
 
-/* Общие стили для textarea и pre */
-.code-textarea,
-.code-preview {
+/* Единое поле ввода с подсветкой внутри (contenteditable) */
+.code-textarea {
     position: absolute;
     top: 0;
     left: 0;
@@ -140,7 +139,10 @@
     margin: 0;
     font-family: var(--font-family-code);
     font-size: var(--font-size-lg);
-    line-height: 1.6;
+    /* Целочисленная высота строки (px): дробная (напр. 1.6 × 14px = 22.4px)
+     * округляется по-разному и «плывёт» по строкам. JS (zoom.js)
+     * синхронно обновляет переменную при смене размера шрифта */
+    line-height: var(--editor-line-height, 22px);
     white-space: pre;
     word-wrap: normal;
     overflow: auto;
@@ -152,25 +154,16 @@
     -o-tab-size: 4;
     -webkit-tab-size: 4;
     max-width: 100%;
-}
-
-/* Textarea для ввода */
-.code-textarea {
     padding: var(--spacing-lg);
     background: transparent;
-    color: transparent;
+    color: var(--text-primary);
     caret-color: var(--editor-caret);
-    resize: none;
-    z-index: 2;
-}
-
-/* Скроллбары обоих слоёв скрыты: видимый скроллбар у textarea
- * ужимал её вьюпорт относительно preview, из-за чего слои имели
- * разную предельную прокрутку и расползались по горизонтали.
- * Прокрутка остаётся доступна колесом/треком (Shift+колесо — по горизонтали) */
-.code-textarea {
+    /* Скроллбары скрыты: прокрутка колесом/треком
+     * (Shift+колесо — по горизонтали) */
     scrollbar-width: none;
     -ms-overflow-style: none;
+    /* Изоляция reflow: перерисовка подсветки не затрагивает остальной UI */
+    contain: layout paint;
 }
 
 .code-textarea::-webkit-scrollbar {
@@ -179,52 +172,14 @@
     height: 0;
 }
 
-.code-textarea::placeholder {
+.code-textarea:empty::before {
+    content: attr(data-placeholder);
     color: var(--editor-placeholder);
-    opacity: 1;
+    pointer-events: none;
 }
 
 .code-textarea::selection {
     background: var(--editor-selection);
-}
-
-/* Pre для подсветки — единственный скролл-контейнер оверлея.
- * Паддинг дублирует паддинг textarea, чтобы строки текста и строки
- * подсветки начинались из одной и той же точки */
-.code-preview {
-    padding: var(--spacing-lg);
-    pointer-events: none;
-    z-index: 1;
-    background: transparent;
-    overflow: auto;
-    /* Изоляция reflow: замена innerHTML пересчитывается только внутри pre */
-    contain: layout paint;
-}
-
-.code-preview code {
-    font-family: var(--font-family-code);
-    /* Метрики шрифта наследуются от pre один в один —
-     * никаких собственных offset/width/overflow у вложенного блока */
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-    background: transparent !important;
-    padding: 0;
-    margin: 0;
-    display: block;
-    box-sizing: border-box;
-    color: var(--text-primary);
-    overflow-wrap: normal;
-    word-break: normal;
-}
-
-/* Скрываем скроллбар у preview */
-.code-preview::-webkit-scrollbar {
-    display: none;
-}
-
-.code-preview {
-    scrollbar-width: none;
 }
 
 /* Zoom индикатор */
@@ -258,9 +213,7 @@
 }
 
 /* Плавное изменение размера шрифта */
-.code-textarea,
-.code-preview,
-.code-preview code {
+.code-textarea {
     transition: font-size var(--transition-normal);
 }
 

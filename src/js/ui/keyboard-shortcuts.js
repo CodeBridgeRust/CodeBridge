@@ -24,7 +24,7 @@ function handleKeyDown(e) {
     shiftPressed = e.shiftKey;
     
     // Не обрабатываем комбинации, если пользователь печатает в поле
-    const isTyping = e.target.matches('textarea, input, [contenteditable="true"]');
+    const isTyping = e.target.matches('textarea, input, [contenteditable]');
     
     // Глобальные комбинации
     if (ctrlPressed) {
@@ -48,7 +48,8 @@ function handleKeyDown(e) {
     }
     
     // Комбинации, которые работают только когда фокус на поле ввода
-    if (isTyping && e.target === elements.inputCode) {
+    // (e.target может быть вложенным span подсветки)
+    if (isTyping && elements.inputCode.contains(e.target)) {
         handleInputShortcuts(e);
     }
 }

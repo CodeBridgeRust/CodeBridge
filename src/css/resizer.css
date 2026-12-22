@@ -57,8 +57,7 @@
     height: 56px;
 }
 
-.resizing .code-textarea,
-.resizing .code-preview {
+.resizing .code-textarea {
     pointer-events: none;
 }
 

@@ -9,6 +9,7 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
 import { showError, showWarning } from '../ui/notification.js';
+import { wrapCodeArea } from '../editor/code-area.js';
 
 // Событие, которое settings-modal рассылает после сохранения конфига ИИ
 const SETTINGS_CHANGED_EVENT = 'illegacy:llm-settings-changed';
@@ -123,8 +124,8 @@ function setBusy(busy) {
 async function runRefine() {
     if (isRefining) return;
 
-    const source = document.getElementById('inputCode')?.value ?? '';
-    const output = document.getElementById('outputCode')?.value ?? '';
+    const source = wrapCodeArea(document.getElementById('inputCode'))?.value ?? '';
+    const output = wrapCodeArea(document.getElementById('outputCode'))?.value ?? '';
     const fromLang = document.getElementById('input-lang-select')?.value ?? 'c';
     const toLang = document.getElementById('output-lang-select')?.value ?? 'python';
 
@@ -154,7 +155,7 @@ async function runRefine() {
         }
 
         if (result.applied) {
-            document.getElementById('outputCode').value = result.output;
+            wrapCodeArea(document.getElementById('outputCode')).value = result.output;
             // Перерисовка подсветки — общий модуль редактора
             import('../editor/syntax-highlight.js').then(({ updateSyntaxHighlighting }) => {
                 updateSyntaxHighlighting();

@@ -41,6 +41,15 @@ export function saveFontSize(size) {
     }
 }
 
+// Высота строки редактора — целые пиксели, чтобы слои textarea и
+// подсветки не расходятся из-за дробного округления строк
+const LINE_HEIGHT_RATIO = 1.6;
+
+function applyEditorLineHeight(size) {
+    const px = Math.max(12, Math.round(size * LINE_HEIGHT_RATIO));
+    document.documentElement.style.setProperty('--editor-line-height', `${px}px`);
+}
+
 // Применение размера шрифта ко всем элементам
 export function applyFontSize(size) {
     // Ограничиваем размер
@@ -50,6 +59,8 @@ export function applyFontSize(size) {
 
     baseFontSize = size;
     currentZoomPercent = 100; // Сбрасываем зум к 100% при смене базового размера
+
+    applyEditorLineHeight(size);
 
     // Сохраняем позиции скролла перед изменением
     const scrollPositions = {
@@ -66,21 +77,6 @@ export function applyFontSize(size) {
     // Textarea для ввода
     elements.inputCode.style.fontSize = fontSizePx;
     elements.outputCode.style.fontSize = fontSizePx;
-
-    // Preview элементы
-    const inputPreview = elements.inputCodePreview.closest('pre');
-    const outputPreview = elements.outputCodePreview.closest('pre');
-
-    if (inputPreview) {
-        inputPreview.style.fontSize = fontSizePx;
-    }
-    if (outputPreview) {
-        outputPreview.style.fontSize = fontSizePx;
-    }
-
-    // Также обновляем сам code элемент внутри preview
-    elements.inputCodePreview.style.fontSize = fontSizePx;
-    elements.outputCodePreview.style.fontSize = fontSizePx;
 
     // Сохраняем в localStorage
     saveFontSize(size);
@@ -151,6 +147,7 @@ function applyZoomPercentNow(percent) {
 
     // Обновляем CSS-переменную для применения ко всему интерфейсу
     document.documentElement.style.setProperty('--font-size-base', `${clampedSize}px`);
+    applyEditorLineHeight(clampedSize);
 
     // Применяем размер шрифта ко всем текстовым элементам
     const fontSizePx = `${clampedSize}px`;
@@ -158,21 +155,6 @@ function applyZoomPercentNow(percent) {
     // Textarea для ввода
     elements.inputCode.style.fontSize = fontSizePx;
     elements.outputCode.style.fontSize = fontSizePx;
-
-    // Preview элементы
-    const inputPreview = elements.inputCodePreview.closest('pre');
-    const outputPreview = elements.outputCodePreview.closest('pre');
-
-    if (inputPreview) {
-        inputPreview.style.fontSize = fontSizePx;
-    }
-    if (outputPreview) {
-        outputPreview.style.fontSize = fontSizePx;
-    }
-
-    // Также обновляем сам code элемент внутри preview
-    elements.inputCodePreview.style.fontSize = fontSizePx;
-    elements.outputCodePreview.style.fontSize = fontSizePx;
 
     // Обновляем индикатор масштаба
     updateZoomIndicator();
@@ -224,6 +206,7 @@ export function initZoom() {
 
     // Применяем CSS-переменную для базового размера
     document.documentElement.style.setProperty('--font-size-base', `${baseFontSize}px`);
+    applyEditorLineHeight(baseFontSize);
 
     // Применяем базовый размер (100% масштаб)
     applyFontSize(baseFontSize);

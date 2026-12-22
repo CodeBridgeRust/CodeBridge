@@ -1,4 +1,6 @@
 // Получение ссылок на DOM-элементы
+import { wrapCodeArea } from '../editor/code-area.js';
+
 export function getDOMElements() {
     const elements = {
         // Resizer
@@ -16,11 +18,9 @@ export function getDOMElements() {
         exportFile: document.getElementById('exportFile'),
         openSettings: document.getElementById('openSettings'),
 
-        // Code areas
-        inputCode: document.getElementById('inputCode'),
-        outputCode: document.getElementById('outputCode'),
-        inputCodePreview: document.getElementById('inputCodePreview'),
-        outputCodePreview: document.getElementById('outputCodePreview'),
+        // Code areas (contenteditable с API textarea)
+        inputCode: wrapCodeArea(document.getElementById('inputCode')),
+        outputCode: wrapCodeArea(document.getElementById('outputCode')),
 
         // Language selects
         inputLangSelect: document.getElementById('input-lang-select'),

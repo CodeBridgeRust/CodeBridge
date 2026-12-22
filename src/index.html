@@ -23,6 +23,7 @@
     <script defer src="vendor/highlight-js/c.min.js"></script>
     <script defer src="vendor/highlight-js/php.min.js"></script>
     
+    
     <script type="module" src="/js/main.js" defer></script>
 </head>
 
@@ -132,8 +133,7 @@
                     </div>
                 </div>
                 <div class="code-container">
-                    <textarea class="code-textarea" placeholder="Введите программу..." id="inputCode" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
-                    <pre class="code-preview"><code class="hljs" id="inputCodePreview"></code></pre>
+                    <div class="code-textarea" contenteditable="plaintext-only" id="inputCode" role="textbox" aria-multiline="true" data-placeholder="Введите программу..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
                 </div>
             </div>
 
@@ -172,8 +172,7 @@
                     </div>
                 </div>
                 <div class="code-container">
-                    <textarea class="code-textarea" placeholder="Результат преобразования..." id="outputCode" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
-                    <pre class="code-preview"><code class="hljs" id="outputCodePreview"></code></pre>
+                    <div class="code-textarea" contenteditable="plaintext-only" id="outputCode" role="textbox" aria-multiline="true" data-placeholder="Результат преобразования..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
                 </div>
             </div>
         </main>
@@ -822,6 +821,7 @@
             </div>
         </div>
     </div>
+
 </body>
 
 </html>

@@ -84,7 +84,8 @@ export function autoIndent(textarea, insertText = '\n') {
 export function handleTabKey(e) {
     e.preventDefault();
     
-    const textarea = e.target;
+    // e.target может быть вложенным span подсветки — берём само поле
+    const textarea = elements.inputCode;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const value = textarea.value;
@@ -156,7 +157,7 @@ function handleTabOnSelection(textarea, start, end) {
 export function handleShiftTabKey(e) {
     e.preventDefault();
     
-    const textarea = e.target;
+    const textarea = elements.inputCode;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const value = textarea.value;
@@ -218,7 +219,7 @@ export function handleShiftTabKey(e) {
 // Обработка нажатия Enter
 export function handleEnterKey(e) {
     e.preventDefault();
-    autoIndent(e.target);
+    autoIndent(elements.inputCode);
     updateSyntaxHighlighting();
 }
 

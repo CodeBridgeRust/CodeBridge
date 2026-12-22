@@ -3,6 +3,7 @@
 const { invoke } = window.__TAURI__.core;
 
 import { showError, showWarning } from '../ui/notification.js';
+import { wrapCodeArea } from '../editor/code-area.js';
 
 let isOutputServiceRunning = false;
 
@@ -116,7 +117,7 @@ function updatePythonButtonsState() {
 }
 
 async function runPythonCode() {
-    const outputCode = document.getElementById('outputCode');
+    const outputCode = wrapCodeArea(document.getElementById('outputCode'));
     const runOutputBtn = document.getElementById('runOutput');
     const stopOutputBtn = document.getElementById('stopOutput');
 
@@ -196,7 +197,7 @@ async function stopPythonExecution() {
 }
 
 async function runRustCode() {
-    const outputCode = document.getElementById('outputCode');
+    const outputCode = wrapCodeArea(document.getElementById('outputCode'));
     const runOutputBtn = document.getElementById('runOutput');
     const stopOutputBtn = document.getElementById('stopOutput');
 

@@ -3,6 +3,7 @@
 const { invoke } = window.__TAURI__.core;
 
 import { showError, showWarning } from '../ui/notification.js';
+import { wrapCodeArea } from '../editor/code-area.js';
 
 let isCRunning = false;
 let cExecution = null;
@@ -92,7 +93,7 @@ function updateCButtonsState() {
 }
 
 async function runCCode() {
-    const inputCode = document.getElementById('inputCode');
+    const inputCode = wrapCodeArea(document.getElementById('inputCode'));
     const runInputBtn = document.getElementById('runInput');
     const stopInputBtn = document.getElementById('stopInput');
 
