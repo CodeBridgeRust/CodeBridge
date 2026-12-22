@@ -164,6 +164,21 @@
     z-index: 2;
 }
 
+/* Скроллбары обоих слоёв скрыты: видимый скроллбар у textarea
+ * ужимал её вьюпорт относительно preview, из-за чего слои имели
+ * разную предельную прокрутку и расползались по горизонтали.
+ * Прокрутка остаётся доступна колесом/треком (Shift+колесо — по горизонтали) */
+.code-textarea {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.code-textarea::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
 .code-textarea::placeholder {
     color: var(--editor-placeholder);
     opacity: 1;
@@ -173,9 +188,11 @@
     background: var(--editor-selection);
 }
 
-/* Pre для подсветки */
+/* Pre для подсветки — единственный скролл-контейнер оверлея.
+ * Паддинг дублирует паддинг textarea, чтобы строки текста и строки
+ * подсветки начинались из одной и той же точки */
 .code-preview {
-    padding: 0;
+    padding: var(--spacing-lg);
     pointer-events: none;
     z-index: 1;
     background: transparent;
@@ -186,15 +203,16 @@
 
 .code-preview code {
     font-family: var(--font-family-code);
+    /* Метрики шрифта наследуются от pre один в один —
+     * никаких собственных offset/width/overflow у вложенного блока */
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
     background: transparent !important;
-    padding: var(--spacing-lg);
+    padding: 0;
     margin: 0;
     display: block;
     box-sizing: border-box;
-    min-height: 100%;
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
     color: var(--text-primary);
     overflow-wrap: normal;
     word-break: normal;
