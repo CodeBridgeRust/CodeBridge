@@ -265,7 +265,7 @@ illegacy/
 │   │   │   ├── python_gen.rs   # Генератор Python (AST → Python)
 │   │   │   └── rust_gen.rs     # Обёртка вендорного rust-generator
 │   │   ├── libraries/          # Библиотечный мост C ↔ Rust
-│   │   ├── docker.rs           # Статусы Docker-сервисов, refresh-скрипты
+│   │   ├── docker.rs           # Статусы Docker-сервисов, refresh-скрипты, операции над отдельными сервисами
 │   │   └── llm.rs              # Интеграция внешних LLM (OpenAI/Anthropic API)
 │   ├── vendor/                 # Вендорные крейты (path-зависимости)
 │   │   ├── c-parser/           # C-парсер (JSON AST v1.0), GPL-3.0

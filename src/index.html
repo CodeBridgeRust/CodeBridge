@@ -516,7 +516,10 @@
                         <!-- Статусы сервисов -->
                         <div class="settings-subsection">
                             <h3 class="subsection-title">Сервисы</h3>
-                            <p class="subsection-description">Статус сервисов запуска кода</p>
+                            <p class="subsection-description">
+                                Статус сервисов запуска кода. Каждый сервис можно скачать, удалить
+                                или переустановить по отдельности.
+                            </p>
 
                             <div class="service-status-item">
                                 <div class="service-status-info">
@@ -525,6 +528,11 @@
                                         <span class="service-label">Python Service</span>
                                     </span>
                                     <p class="service-description">Выполнение Python кода</p>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="python" data-service-action="download" title="Собрать образ и запустить контейнер">Скачать</button>
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="python" data-service-action="remove" title="Остановить, удалить контейнер и образ">Удалить</button>
+                                    <button class="jb-button jb-button-primary jb-button-sm" data-service="python" data-service-action="reinstall" title="Удалить и скачать заново">Переустановить</button>
                                 </div>
                                 <div class="service-status-indicator">
                                     <span class="status-dot" id="python-service-dot"></span>
@@ -540,6 +548,11 @@
                                     </span>
                                     <p class="service-description">Выполнение C кода</p>
                                 </div>
+                                <div class="service-actions">
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="c" data-service-action="download" title="Собрать образ и запустить контейнер">Скачать</button>
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="c" data-service-action="remove" title="Остановить, удалить контейнер и образ">Удалить</button>
+                                    <button class="jb-button jb-button-primary jb-button-sm" data-service="c" data-service-action="reinstall" title="Удалить и скачать заново">Переустановить</button>
+                                </div>
                                 <div class="service-status-indicator">
                                     <span class="status-dot" id="c-service-dot"></span>
                                     <span class="status-label" id="c-service-label">Проверка...</span>
@@ -553,6 +566,11 @@
                                         <span class="service-label">Rust Service</span>
                                     </span>
                                     <p class="service-description">Компиляция и выполнение Rust кода (rustc)</p>
+                                </div>
+                                <div class="service-actions">
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="rust" data-service-action="download" title="Собрать образ и запустить контейнер">Скачать</button>
+                                    <button class="jb-button jb-button-secondary jb-button-sm" data-service="rust" data-service-action="remove" title="Остановить, удалить контейнер и образ">Удалить</button>
+                                    <button class="jb-button jb-button-primary jb-button-sm" data-service="rust" data-service-action="reinstall" title="Удалить и скачать заново">Переустановить</button>
                                 </div>
                                 <div class="service-status-indicator">
                                     <span class="status-dot" id="rust-service-dot"></span>

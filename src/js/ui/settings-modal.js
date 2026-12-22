@@ -89,6 +89,11 @@ export function initSettingsModal() {
         refreshDependenciesBtn.addEventListener('click', handleRefreshDependencies);
     }
 
+    // Кнопки операций над отдельными сервисами (скачать / удалить / переустановить)
+    document.querySelectorAll('[data-service-action]').forEach((button) => {
+        button.addEventListener('click', handleServiceAction);
+    });
+
     // Инициализация настроек
     initSettingsValues();
 
@@ -384,6 +389,14 @@ function updateServiceIndicator(dot, label, isReady) {
 async function handleRefreshDependencies() {
     const { startRefreshProcess } = await import('./progress-modal.js');
     await startRefreshProcess();
+}
+
+// Обработчик операции над отдельным сервисом
+// (data-service: python | c | rust, data-service-action: download | remove | reinstall)
+async function handleServiceAction(e) {
+    const button = e.currentTarget;
+    const { startServiceAction } = await import('./progress-modal.js');
+    await startServiceAction(button.dataset.service, button.dataset.serviceAction);
 }
 
 // ---------------------------------------------------------------------------

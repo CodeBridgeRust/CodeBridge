@@ -990,6 +990,7 @@ pub fn run() {
             simple_transpile,
             docker::check_docker_services_status,
             docker::run_refresh_script,
+            docker::run_service_action,
             llm::llm_get_config,
             llm::llm_save_config,
             llm::llm_check_connection,

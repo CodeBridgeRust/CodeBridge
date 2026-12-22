@@ -209,3 +209,29 @@ export async function startRefreshProcess() {
         }
     }
 }
+
+// Запуск операции над одним сервисом:
+// action — 'download' (скачать), 'remove' (удалить) или 'reinstall' (переустановить)
+export async function startServiceAction(service, action) {
+    if (isRefreshing) {
+        console.warn('Процесс уже запущен');
+        return;
+    }
+
+    try {
+        openProgressModal();
+
+        const result = await invoke('run_service_action', { service, action });
+
+        console.log('Service action result:', result);
+
+    } catch (error) {
+        console.error('Ошибка при выполнении операции над сервисом:', error);
+        updateProgress(`Ошибка: ${error}`, 1.0, true);
+        addLogLine(`Ошибка: ${error}`, 'error');
+        isRefreshing = false;
+        if (closeProgressBtn) {
+            closeProgressBtn.disabled = false;
+        }
+    }
+}

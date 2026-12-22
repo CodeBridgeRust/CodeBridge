@@ -430,3 +430,329 @@ fn strip_ansi_codes(s: &str) -> String {
 pub fn init_docker_module() {
     info!("Docker модуль инициализирован");
 }
+
+// ---------------------------------------------------------------------------
+// Управление отдельными сервисами (скачать / удалить / переустановить)
+// ---------------------------------------------------------------------------
+
+/// Описание Docker-сервиса для операций по отдельности
+struct ServiceSpec {
+    container: &'static str,
+    image: &'static str,
+    dir: &'static str,
+    port: u16,
+}
+
+/// Получить описание сервиса по ключу ("python" | "c" | "rust")
+fn service_spec(service: &str) -> Result<ServiceSpec, String> {
+    match service {
+        "python" => Ok(ServiceSpec {
+            container: "python-service",
+            image: "python-service:latest",
+            dir: "python-service",
+            port: 5002,
+        }),
+        "c" => Ok(ServiceSpec {
+            container: "c-service",
+            image: "c-service:latest",
+            dir: "c-service",
+            port: 5003,
+        }),
+        "rust" => Ok(ServiceSpec {
+            container: "rust-service",
+            image: "rust-service:latest",
+            dir: "rust-service",
+            port: 5004,
+        }),
+        other => Err(format!("Неизвестный сервис: {}", other)),
+    }
+}
+
+/// Отправить строку лога в UI
+fn emit_service_log(app: &tauri::AppHandle, prefix: &str, line: &str) {
+    let clean_line = strip_ansi_codes(line);
+    let _ = app.emit("refresh-log", format!("{}: {}", prefix, clean_line));
+}
+
+/// Отправить прогресс в UI
+fn emit_service_progress(app: &tauri::AppHandle, message: &str, progress: f64) {
+    let _ = app.emit(
+        "refresh-progress",
+        RefreshProgress {
+            message: message.to_string(),
+            progress,
+            is_error: false,
+        },
+    );
+}
+
+/// Выполнить docker-команду, залогировать вывод и вернуть stdout
+fn docker_capture(
+    app: &tauri::AppHandle,
+    prefix: &str,
+    args: &[&str],
+) -> Result<String, String> {
+    let output = Command::new("docker")
+        .args(args)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .output()
+        .map_err(|e| format!("Не удалось выполнить `docker {}`: {}", args.join(" "), e))?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+    for line in stdout.lines() {
+        emit_service_log(app, prefix, line);
+    }
+
+    if output.status.success() {
+        Ok(stdout.trim().to_string())
+    } else {
+        Err(format!(
+            "docker {} завершилась с ошибкой: {}",
+            args.join(" "),
+            stderr.trim()
+        ))
+    }
+}
+
+/// Выполнить docker-команду без логирования (служебные проверки)
+fn docker_output_quiet(args: &[&str]) -> Result<String, String> {
+    let output = Command::new("docker")
+        .args(args)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .output()
+        .map_err(|e| format!("Не удалось выполнить `docker {}`: {}", args.join(" "), e))?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+
+    if output.status.success() {
+        Ok(stdout.trim().to_string())
+    } else {
+        Err(format!(
+            "docker {} завершилась с ошибкой: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&output.stderr).trim()
+        ))
+    }
+}
+
+/// Выполнить docker-команду с потоковой передачей вывода (для долгих сборок)
+fn docker_stream(app: &tauri::AppHandle, prefix: &str, args: &[&str]) -> Result<(), String> {
+    let mut child = Command::new("docker")
+        .args(args)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Не удалось выполнить `docker {}`: {}", args.join(" "), e))?;
+
+    let app_stdout = app.clone();
+    let prefix_stdout = prefix.to_string();
+    let stdout = child.stdout.take();
+    let stdout_handle = std::thread::spawn(move || {
+        if let Some(stdout) = stdout {
+            use std::io::{BufRead, BufReader};
+            for line in BufReader::new(stdout).lines().flatten() {
+                emit_service_log(&app_stdout, &prefix_stdout, &line);
+            }
+        }
+    });
+
+    let app_stderr = app.clone();
+    let prefix_stderr = prefix.to_string();
+    let stderr = child.stderr.take();
+    let stderr_handle = std::thread::spawn(move || {
+        let mut tail = String::new();
+        if let Some(stderr) = stderr {
+            use std::io::{BufRead, BufReader};
+            for line in BufReader::new(stderr).lines().flatten() {
+                emit_service_log(&app_stderr, &prefix_stderr, &line);
+                tail.push_str(&line);
+                tail.push('\n');
+            }
+        }
+        tail
+    });
+
+    let status = child
+        .wait()
+        .map_err(|e| format!("Ошибка ожидания docker: {}", e))?;
+    let stderr_tail = stderr_handle.join().unwrap_or_default();
+    let _ = stdout_handle.join();
+
+    if status.success() {
+        Ok(())
+    } else {
+        // Берём только хвост stderr, чтобы сообщение об ошибке было читаемым
+        let tail: String = stderr_tail.chars().rev().take(500).collect::<Vec<_>>().iter().rev().collect();
+        Err(format!(
+            "docker {} завершилась с ошибкой: {}",
+            args.join(" "),
+            tail.trim()
+        ))
+    }
+}
+
+/// Существует ли контейнер
+fn container_exists(prefix: &str, container: &str) -> bool {
+    match docker_output_quiet(&["ps", "-aq", "-f", &format!("name=^/{}$", container)]) {
+        Ok(out) => !out.trim().is_empty(),
+        Err(e) => {
+            warn!("[{}] Не удалось проверить контейнер: {}", prefix, e);
+            false
+        }
+    }
+}
+
+/// Существует ли образ
+fn image_exists(prefix: &str, image: &str) -> bool {
+    match docker_output_quiet(&["images", "-q", image]) {
+        Ok(out) => !out.trim().is_empty(),
+        Err(e) => {
+            warn!("[{}] Не удалось проверить образ: {}", prefix, e);
+            false
+        }
+    }
+}
+
+/// Остановить и удалить контейнер + образ одного сервиса.
+/// Прогресс отображается в диапазоне [start, end].
+fn remove_service(
+    app: &tauri::AppHandle,
+    spec: &ServiceSpec,
+    start: f64,
+    end: f64,
+) -> Result<(), String> {
+    let p = |t: f64| (start + (end - start) * t).min(1.0);
+    let prefix = spec.container;
+
+    emit_service_progress(
+        app,
+        &format!("Остановка и удаление контейнера {}...", spec.container),
+        p(0.2),
+    );
+    if container_exists(prefix, spec.container) {
+        let _ = docker_capture(app, prefix, &["stop", spec.container]);
+        docker_capture(app, prefix, &["rm", spec.container])?;
+        emit_service_log(app, prefix, "[OK] Контейнер остановлен и удалён");
+    } else {
+        emit_service_log(app, prefix, "Контейнер не найден");
+    }
+
+    emit_service_progress(app, "Удаление образа...", p(0.5));
+    if image_exists(prefix, spec.image) {
+        docker_capture(app, prefix, &["rmi", spec.image])?;
+        emit_service_log(app, prefix, "[OK] Образ удалён");
+    } else {
+        emit_service_log(app, prefix, "Образ не найден");
+    }
+
+    Ok(())
+}
+
+/// Собрать образ и запустить контейнер одного сервиса.
+/// Прогресс отображается в диапазоне [start, end].
+fn download_service(
+    app: &tauri::AppHandle,
+    spec: &ServiceSpec,
+    docker_dir: &PathBuf,
+    start: f64,
+    end: f64,
+) -> Result<(), String> {
+    let p = |t: f64| (start + (end - start) * t).min(1.0);
+    let prefix = spec.container;
+
+    // Очистка старого контейнера, чтобы docker run не упёрся в имя
+    emit_service_progress(
+        app,
+        &format!("Очистка старого контейнера {}...", spec.container),
+        p(0.05),
+    );
+    if container_exists(prefix, spec.container) {
+        let _ = docker_capture(app, prefix, &["stop", spec.container]);
+        docker_capture(app, prefix, &["rm", spec.container])?;
+        emit_service_log(app, prefix, "[OK] Старый контейнер удалён");
+    }
+
+    // Сборка образа
+    emit_service_progress(
+        app,
+        &format!("Сборка образа {}...", spec.image),
+        p(0.2),
+    );
+    let build_dir = docker_dir.join(spec.dir);
+    if !build_dir.exists() {
+        return Err(format!("Директория сервиса не найдена: {:?}", build_dir));
+    }
+    let build_dir_str = build_dir
+        .to_str()
+        .ok_or_else(|| format!("Некорректный путь к сервису: {:?}", build_dir))?;
+    docker_stream(app, prefix, &["build", "-t", spec.image, build_dir_str])?;
+    emit_service_log(app, prefix, "[OK] Образ собран");
+
+    // Запуск контейнера
+    emit_service_progress(app, "Запуск контейнера...", p(0.7));
+    let port_mapping = format!("{}:{}", spec.port, spec.port);
+    docker_capture(
+        app,
+        prefix,
+        &[
+            "run",
+            "-d",
+            "--name",
+            spec.container,
+            "-p",
+            &port_mapping,
+            "--restart",
+            "unless-stopped",
+            spec.image,
+        ],
+    )?;
+    emit_service_log(app, prefix, &format!("[OK] {} запущен на порту {}", spec.container, spec.port));
+
+    Ok(())
+}
+
+/// Управление одним Docker-сервисом:
+/// `action` — "download" (скачать), "remove" (удалить) или "reinstall" (переустановить).
+#[tauri::command]
+pub async fn run_service_action(
+    app: tauri::AppHandle,
+    service: String,
+    action: String,
+) -> Result<String, String> {
+    let spec = service_spec(&service)?;
+    let docker_dir = get_docker_dir(Some(&app))?;
+    let action = action.to_ascii_lowercase();
+    let name = spec.container;
+
+    info!("Операция '{}' для сервиса {}", action, name);
+
+    let result = tokio::task::spawn_blocking(move || -> Result<String, String> {
+        match action.as_str() {
+            "remove" => {
+                remove_service(&app, &spec, 0.0, 1.0)?;
+                emit_service_progress(&app, &format!("Сервис {} удалён", name), 1.0);
+                Ok(format!("Сервис {} удалён", name))
+            }
+            "download" => {
+                download_service(&app, &spec, &docker_dir, 0.0, 1.0)?;
+                emit_service_progress(&app, &format!("Сервис {} установлен", name), 1.0);
+                Ok(format!("Сервис {} установлен", name))
+            }
+            "reinstall" => {
+                remove_service(&app, &spec, 0.0, 0.5)?;
+                download_service(&app, &spec, &docker_dir, 0.5, 1.0)?;
+                emit_service_progress(&app, &format!("Сервис {} переустановлен", name), 1.0);
+                Ok(format!("Сервис {} переустановлен", name))
+            }
+            other => Err(format!("Неизвестное действие: {}", other)),
+        }
+    })
+    .await
+    .map_err(|e| format!("Ошибка выполнения операции: {e}"))?;
+
+    result
+}

@@ -706,6 +706,13 @@
     line-height: var(--line-height-relaxed);
 }
 
+.service-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    flex-shrink: 0;
+}
+
 .service-status-indicator {
     display: flex;
     align-items: center;
