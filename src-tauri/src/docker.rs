@@ -156,7 +156,7 @@ fn get_docker_dir(app: Option<&tauri::AppHandle>) -> Result<PathBuf, String> {
 
 /// Копировать Docker директорию во временное хранилище
 fn copy_docker_to_temp(source: &PathBuf) -> Result<PathBuf, String> {
-    let temp_dir = std::env::temp_dir().join("illegacy-docker");
+    let temp_dir = std::env::temp_dir().join("codebridge-docker");
 
     // Если директория уже существует, удаляем её для чистой копии
     if temp_dir.exists() {

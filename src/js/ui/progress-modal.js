@@ -76,7 +76,7 @@ function setupEventListeners() {
 // Сигнал для модулей, которые кэшируют доступность Docker-сервисов
 // (кнопки запуска кода, статус-бар). Отправляется только после
 // успешных операций над сервисами, поэтому перепроверки дешёвые и редкие.
-const DOCKER_SERVICES_CHANGED_EVENT = 'illegacy:docker-services-changed';
+const DOCKER_SERVICES_CHANGED_EVENT = 'codebridge:docker-services-changed';
 
 function notifyDockerServicesChanged() {
     window.dispatchEvent(new CustomEvent(DOCKER_SERVICES_CHANGED_EVENT));

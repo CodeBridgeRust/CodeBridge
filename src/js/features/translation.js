@@ -372,6 +372,6 @@ function updateDockerStatus(pythonReady, cServiceReady, rustServiceReady) {
 
 // Перепроверка статус-бара после операций над Docker-сервисами
 // (установка/удаление/переустановка), чтобы статус не устаревал
-window.addEventListener('illegacy:docker-services-changed', () => {
+window.addEventListener('codebridge:docker-services-changed', () => {
     checkDockerStatus();
 });

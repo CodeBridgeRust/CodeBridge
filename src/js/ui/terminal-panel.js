@@ -1,8 +1,8 @@
 import { elements } from '../core/dom.js';
 
-const TERMINAL_HEIGHT_KEY = 'illegacy-terminal-height';
-const TERMINAL_HIDDEN_KEY = 'illegacy-terminal-hidden';
-const TERMINAL_SPLIT_KEY = 'illegacy-terminal-split';
+const TERMINAL_HEIGHT_KEY = 'codebridge-terminal-height';
+const TERMINAL_HIDDEN_KEY = 'codebridge-terminal-hidden';
+const TERMINAL_SPLIT_KEY = 'codebridge-terminal-split';
 const DEFAULT_HEIGHT = 200;
 const MIN_HEIGHT = 100;
 const HIDDEN_TRIGGER = 50;

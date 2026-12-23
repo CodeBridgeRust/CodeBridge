@@ -3,9 +3,9 @@
 //! (libraries::bridge) → компиляция получившегося Rust кода rustc'ом
 //! и сравнениеstdout с ожидаемым выводом C-программы.
 
-use illegacy_lib::generators::rust_gen::RustGen;
-use illegacy_lib::libraries;
-use illegacy_lib::parsers::c_native::CNativeParser;
+use codebridge_lib::generators::rust_gen::RustGen;
+use codebridge_lib::libraries;
+use codebridge_lib::parsers::c_native::CNativeParser;
 
 const DEMO: &str = r#"
 #include <stdio.h>

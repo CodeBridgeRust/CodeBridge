@@ -642,6 +642,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 
 [[package]]
+name = "codebridge"
+version = "0.3.8"
+dependencies = [
+ "anyhow",
+ "c-parser",
+ "env_logger",
+ "gtk",
+ "log",
+ "rand 0.8.5",
+ "reqwest 0.11.27",
+ "rust-generator",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "combine"
 version = "4.6.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2132,28 +2154,6 @@ checksum = "3acae9609540aa318d1bc588455225fb2085b9ed0c4f6bd0d9d5bcd86f1a0344"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
-]
-
-[[package]]
-name = "illegacy"
-version = "0.3.8"
-dependencies = [
- "anyhow",
- "c-parser",
- "env_logger",
- "gtk",
- "log",
- "rand 0.8.5",
- "reqwest 0.11.27",
- "rust-generator",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tempfile",
- "tokio",
 ]
 
 [[package]]

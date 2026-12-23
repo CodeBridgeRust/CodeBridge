@@ -1,7 +1,7 @@
 // Модуль для отображения информации о приложении
 import { elements } from '../core/dom.js';
 
-const VERSION_KEY = 'illegacy-app-version';
+const VERSION_KEY = 'codebridge-app-version';
 
 export function initAboutPage() {
     loadAppVersion();

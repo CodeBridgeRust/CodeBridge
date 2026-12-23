@@ -1,12 +1,12 @@
 // Модуль модального окна настроек
 
-const THEME_KEY = 'illegacy-theme';
+const THEME_KEY = 'codebridge-theme';
 
 import { showError, confirmPopup } from '../ui/notification.js';
-const UI_STYLE_KEY = 'illegacy-ui-style';
-const COMPACT_MODE_KEY = 'illegacy-compact-mode';
-const FONT_SIZE_KEY = 'illegacy-font-size';
-const TAB_SIZE_KEY = 'illegacy-tab-size';
+const UI_STYLE_KEY = 'codebridge-ui-style';
+const COMPACT_MODE_KEY = 'codebridge-compact-mode';
+const FONT_SIZE_KEY = 'codebridge-font-size';
+const TAB_SIZE_KEY = 'codebridge-tab-size';
 
 let modalOverlay;
 let settingsModal;
@@ -148,7 +148,7 @@ async function saveSettings(e) {
         const { invoke } = window.__TAURI__.core;
         await invoke('llm_save_config', { config: collectLlmConfig() });
         // Даём знать модулю ИИ-оптимизации, чтобы обновить видимость кнопки
-        window.dispatchEvent(new CustomEvent('illegacy:llm-settings-changed'));
+        window.dispatchEvent(new CustomEvent('codebridge:llm-settings-changed'));
     } catch (error) {
         console.error('Ошибка сохранения настроек ИИ:', error);
         showError('Не удалось сохранить настройки ИИ: ' + error);

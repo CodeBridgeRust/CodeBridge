@@ -8,7 +8,7 @@ const DEFAULT_FONT_SIZE = 14; // Базовый размер шрифта = 100%
 const ZOOM_STEP = 2;
 
 // Ключ для сохранения в localStorage
-const STORAGE_KEY = 'illegacy-font-size';
+const STORAGE_KEY = 'codebridge-font-size';
 
 // Базовый размер шрифта (считается 100%)
 let baseFontSize = DEFAULT_FONT_SIZE;

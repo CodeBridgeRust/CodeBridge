@@ -4,7 +4,7 @@
 
    Отличие от матового стекла:
    - вместо плотного frosted-blur — лёгкое размытие + преломление заднего плана
-     через SVG-фильтр #illegacy-liquid (feTurbulence + feDisplacementMap, см. index.html):
+     через SVG-фильтр #codebridge-liquid (feTurbulence + feDisplacementMap, см. index.html):
      текст и фон за панелью видны сквозь стекло и заметно «плавляются»;
    - поверхности прозрачнее, чтобы за ними что-то преломлялось;
    - за панелями — амбиентный фон с мягкими цветовыми пятнами,
@@ -155,8 +155,8 @@ html[data-ui-style="glass"] .settings-modal-overlay,
 html[data-ui-style="glass"] .progress-modal-overlay,
 html[data-ui-style="glass"] .confirm-overlay,
 html[data-ui-style="glass"] .backdrop-blur-active::before {
-    backdrop-filter: url(#illegacy-liquid) saturate(170%) brightness(1.04);
-    -webkit-backdrop-filter: url(#illegacy-liquid) saturate(170%) brightness(1.04);
+    backdrop-filter: url(#codebridge-liquid) saturate(170%) brightness(1.04);
+    -webkit-backdrop-filter: url(#codebridge-liquid) saturate(170%) brightness(1.04);
 }
 
 /* ------------------------------------------------------------------ */

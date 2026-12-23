@@ -3,9 +3,9 @@
 //! генерация, код rustc. Не падает на отдельных файлах — собирает
 //! отчёт, чтобы видеть, какие входы «доезжают» целиком.
 
-use illegacy_lib::generators::rust_gen::RustGen;
-use illegacy_lib::libraries;
-use illegacy_lib::parsers::c_native::CNativeParser;
+use codebridge_lib::generators::rust_gen::RustGen;
+use codebridge_lib::libraries;
+use codebridge_lib::parsers::c_native::CNativeParser;
 
 #[test]
 fn sweep_experiment_dir() {

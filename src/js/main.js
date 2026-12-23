@@ -17,7 +17,7 @@ import { initProgressModal } from './ui/progress-modal.js';
 import { initAiRefine } from './features/ai-refine.js';
 
 // Применение сохранённой темы при загрузке
-const THEME_KEY = 'illegacy-theme';
+const THEME_KEY = 'codebridge-theme';
 function applySavedTheme() {
     const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
     if (savedTheme === 'auto') {
@@ -30,7 +30,7 @@ function applySavedTheme() {
 applySavedTheme();
 
 // Применение сохранённого стиля интерфейса при загрузке
-const UI_STYLE_KEY = 'illegacy-ui-style';
+const UI_STYLE_KEY = 'codebridge-ui-style';
 function applySavedUiStyle() {
     const savedUiStyle = localStorage.getItem(UI_STYLE_KEY) || 'glass';
     document.documentElement.setAttribute(

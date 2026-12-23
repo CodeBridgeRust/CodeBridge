@@ -12,7 +12,7 @@ import { showError, showWarning } from '../ui/notification.js';
 import { wrapCodeArea } from '../editor/code-area.js';
 
 // Событие, которое settings-modal рассылает после сохранения конфига ИИ
-const SETTINGS_CHANGED_EVENT = 'illegacy:llm-settings-changed';
+const SETTINGS_CHANGED_EVENT = 'codebridge:llm-settings-changed';
 
 let refineBtn;
 let panel;

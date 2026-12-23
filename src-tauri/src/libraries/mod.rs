@@ -70,7 +70,7 @@ pub fn bridge(code: &str, includes: &[String]) -> BridgeOutput {
 
     if !helpers.is_empty() {
         let mut out = String::new();
-        out.push_str("// --- helpers: отображение C-библиотек на Rust (illegacy bridge) ---\n");
+        out.push_str("// --- helpers: отображение C-библиотек на Rust (codebridge bridge) ---\n");
         for name in &helpers {
             out.push_str(helper_source(name));
             out.push('\n');

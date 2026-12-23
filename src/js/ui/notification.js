@@ -101,7 +101,7 @@ export function showNotification(message, options = {}) {
     return dismiss;
 }
 
-export function showInfo(message, title = 'IlLegacy') {
+export function showInfo(message, title = 'CodeBridge') {
     return showNotification(message, { type: 'info', title });
 }
 

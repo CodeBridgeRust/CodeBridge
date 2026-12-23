@@ -1,9 +1,9 @@
 //! Отладочная утилита: `DUMP_OUT=<файл> cargo test --test dump_codegen`
 //! пишет сгенерированный Rust для `DUMP_SRC=<input.c>`.
 
-use illegacy_lib::generators::rust_gen::RustGen;
-use illegacy_lib::libraries;
-use illegacy_lib::parsers::c_native::CNativeParser;
+use codebridge_lib::generators::rust_gen::RustGen;
+use codebridge_lib::libraries;
+use codebridge_lib::parsers::c_native::CNativeParser;
 
 #[test]
 fn dump_codegen() {

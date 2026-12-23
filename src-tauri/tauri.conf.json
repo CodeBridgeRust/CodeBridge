@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "illegacy",
+  "productName": "CodeBridge",
   "version": "0.3.8",
-  "identifier": "com.fishman.illegacy",
+  "identifier": "com.fishman.codebridge",
   "build": {
     "frontendDist": "../src"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "illegacy",
+        "title": "CodeBridge",
         "maximized": true,
         "resizable": true
       }

@@ -1,6 +1,6 @@
-use illegacy_lib::parsers::c_parser::CParser;
-use illegacy_lib::generators::python_gen::PythonGenerator;
-use illegacy_lib::generators::Generator;
+use codebridge_lib::parsers::c_parser::CParser;
+use codebridge_lib::generators::python_gen::PythonGenerator;
+use codebridge_lib::generators::Generator;
 
 // Вспомогательная функция для нормализации кода
 fn normalize_code(code: &str) -> String {

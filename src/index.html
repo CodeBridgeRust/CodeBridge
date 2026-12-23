@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <link rel="stylesheet" href="css/main.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IlLegacy</title>
+    <title>CodeBridge</title>
     
     <!-- Preload шрифтов для производительности -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,10 +30,10 @@
 <body>
     <!-- SVG-фильтр «жидкого стекла»: преломление того, что за панелью
          (включая текст) через feTurbulence + feDisplacementMap.
-         Используется в css/liquid-glass.css как backdrop-filter: url(#illegacy-liquid) -->
+         Используется в css/liquid-glass.css как backdrop-filter: url(#codebridge-liquid) -->
     <svg class="liquid-glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
-            <filter id="illegacy-liquid" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+            <filter id="codebridge-liquid" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
                 <feTurbulence type="fractalNoise" baseFrequency="0.005 0.009" numOctaves="2" seed="8" result="liquid-noise" />
                 <feGaussianBlur in="liquid-noise" stdDeviation="7" result="liquid-soft-noise" />
                 <feDisplacementMap in="SourceGraphic" in2="liquid-soft-noise" scale="28" xChannelSelector="R" yChannelSelector="G" />
@@ -52,7 +52,7 @@
                             <polyline points="8 6 2 12 8 18"></polyline>
                         </svg>
                     </div>
-                    <span>IlLegacy</span>
+                    <span>CodeBridge</span>
                 </div>
 
                 <button class="jb-button jb-button-tertiary" id="openFile" title="Открыть файл (Ctrl+O)">
@@ -642,7 +642,7 @@
                                     </svg>
                                 </div>
                                 <div class="about-info">
-                                    <h3 class="about-title">IlLegacy</h3>
+                                    <h3 class="about-title">CodeBridge</h3>
                                     <p class="about-subtitle">Транспилятор кода на старых языках в современные</p>
                                     <div class="about-version">
                                         <span class="badge badge-secondary">Версия:<span id="app-version">0.0.0</span></span>
